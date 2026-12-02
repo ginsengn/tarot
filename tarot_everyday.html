@@ -3,1460 +3,1258 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tarot Every Day — Nghi Thức Năng Lượng Hằng Ngày</title>
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Pi Network SDK (tải an toàn, tự động bỏ qua nếu chạy ngoài Pi Browser) -->
+  <title>Tarot Every Day · Nghi Thức Năng Lượng Mỗi Ngày</title>
+  <!-- Pi Network SDK (tự động nhận diện khi mở trong Pi Browser, bỏ qua an toàn trên trình duyệt thường) -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-
-  <!-- Google Fonts: Cinzel & Be Vietnam Pro -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Cinzel:wght@500;600;700;800&display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Be Vietnam Pro"', 'sans-serif'],
-            serif: ['"Cinzel"', 'serif'],
-          },
-          colors: {
-            mystic: {
-              950: '#090412',
-              900: '#120822',
-              800: '#1d0e36',
-              700: '#2d1652',
-              600: '#45227a',
-            },
-            gold: {
-              300: '#fde68a',
-              400: '#f5d061',
-              500: '#d4af37',
-              600: '#aa841e',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
   <style>
     :root {
-      --bg-deep: #090412;
-      --bg-purple: #160a2c;
-      --gold-light: #fde68a;
-      --gold-main: #d4af37;
-      --gold-dark: #8c6a14;
+      --bg-deep: #0b0616;
+      --bg-card: #160e29;
+      --bg-card-soft: #1f1438;
+      --border-gold: rgba(217, 173, 85, 0.35);
+      --border-gold-strong: rgba(217, 173, 85, 0.75);
+      --gold: #e6be6a;
+      --gold-light: #f8e3a8;
+      --purple-glow: rgba(139, 92, 246, 0.25);
+      --text-main: #f4efe6;
+      --text-muted: #b4a9c9;
+      --ok: #6ee7b7;
+      --warn: #fca5a5;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: radial-gradient(circle at 50% 0%, #241046 0%, #100621 48%, #07030e 100%);
-      color: #f3eefc;
+      background: radial-gradient(circle at 50% 0%, #241247 0%, var(--bg-deep) 68%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       min-height: 100vh;
-      overflow-x: hidden;
+      line-height: 1.55;
+      padding-bottom: 48px;
     }
 
-    /* Hiệu ứng nền sao lấp lánh nhẹ */
-    .starfield {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-image: 
-        radial-gradient(1px 1px at 15% 20%, rgba(253, 230, 138, 0.45), transparent),
-        radial-gradient(1.5px 1.5px at 72% 14%, rgba(212, 175, 55, 0.35), transparent),
-        radial-gradient(1px 1px at 38% 68%, rgba(255, 255, 255, 0.3), transparent),
-        radial-gradient(1.5px 1.5px at 84% 55%, rgba(253, 230, 138, 0.35), transparent),
-        radial-gradient(1px 1px at 22% 85%, rgba(216, 180, 254, 0.35), transparent),
-        radial-gradient(1px 1px at 60% 35%, rgba(255, 255, 255, 0.25), transparent);
-      background-size: 280px 280px;
-      animation: starPulse 8s ease-in-out infinite alternate;
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
     }
 
-    @keyframes starPulse {
-      0% { opacity: 0.55; }
-      100% { opacity: 0.95; }
+    /* HEADER */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0 16px;
+      border-bottom: 1px solid var(--border-gold);
+      margin-bottom: 18px;
     }
 
-    /* Hiệu ứng chữ vàng ánh kim */
-    .gold-text {
-      background: linear-gradient(135deg, #fff3c4 0%, #f5d061 45%, #c59b27 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .brand h1 {
+      font-size: 1.25rem;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      font-weight: 700;
+      text-transform: uppercase;
     }
 
-    .gold-border {
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      box-shadow: 0 0 24px rgba(139, 92, 246, 0.14), inset 0 0 18px rgba(212, 175, 55, 0.05);
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
-    .gold-glow-btn {
-      background: linear-gradient(135deg, #e5c158 0%, #b88a1e 100%);
-      color: #140826;
-      box-shadow: 0 4px 20px rgba(212, 175, 55, 0.35);
-      transition: all 0.25s ease;
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
 
-    .gold-glow-btn:hover:not(:disabled) {
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(217, 173, 85, 0.16);
+      border-color: var(--gold);
+    }
+
+    .pi-badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #d8b4fe;
+    }
+
+    /* PANEL / CARD CHUNG */
+    .panel {
+      background: linear-gradient(180deg, rgba(31, 20, 56, 0.88) 0%, rgba(19, 12, 36, 0.94) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      background: rgba(217, 173, 85, 0.12);
+      border: 1px solid var(--border-gold);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .panel h2 {
+      font-size: 1.08rem;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .panel-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* NÚT CHỌN CHẾ ĐỘ RÚT BÀI */
+    .mode-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary, .btn-secondary {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d9a441 0%, #f3d078 100%);
+      color: #160d26;
+      box-shadow: 0 4px 16px rgba(217, 164, 65, 0.3);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
       transform: translateY(-1px);
-      box-shadow: 0 6px 26px rgba(245, 208, 97, 0.5);
     }
 
-    .gold-glow-btn:active:not(:disabled) {
-      transform: scale(0.98);
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border-gold);
+      color: var(--gold-light);
     }
 
-    /* Hiệu ứng 3D Lật Lá Bài */
-    .tarot-card-scene {
-      perspective: 1000px;
+    .btn-secondary.active, .btn-secondary:hover {
+      background: rgba(217, 173, 85, 0.18);
+      border-color: var(--gold);
     }
 
-    .tarot-card-inner {
+    .status-hint {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--gold-light);
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px dashed rgba(167, 139, 250, 0.4);
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* LƯỚI 9 LÁ BÀI ÚP / LẬT 3D */
+    .deck-grid-9 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .tarot-slot {
+      aspect-ratio: 2 / 3.15;
+      perspective: 900px;
+      cursor: pointer;
       position: relative;
+    }
+
+    .tarot-slot.locked {
+      cursor: default;
+      opacity: 0.65;
+    }
+
+    .tarot-inner {
       width: 100%;
       height: 100%;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
       transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 12px;
     }
 
-    .tarot-card-scene.flipped .tarot-card-inner {
+    .tarot-slot.flipped .tarot-inner {
       transform: rotateY(180deg);
     }
 
     .tarot-face {
       position: absolute;
       inset: 0;
-      -webkit-backface-visibility: hidden;
       backface-visibility: hidden;
-      border-radius: 0.85rem;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+      text-align: center;
+      border: 1.5px solid var(--border-gold-strong);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Mặt lưng lá bài */
+    .tarot-back {
+      background: radial-gradient(circle at center, #2d1959 0%, #130926 100%);
+      position: relative;
       overflow: hidden;
     }
 
-    /* Mặt úp của lá bài */
-    .tarot-back {
-      background: linear-gradient(145deg, #241046 0%, #130728 60%, #1d0c3b 100%);
-      border: 1.5px solid rgba(212, 175, 55, 0.55);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 0 14px rgba(212, 175, 55, 0.15);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+    .tarot-back::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(230, 190, 106, 0.35);
+      border-radius: 8px;
+      pointer-events: none;
     }
 
-    .tarot-back:hover {
-      border-color: #fde68a;
-      box-shadow: 0 10px 26px rgba(212, 175, 55, 0.28), inset 0 0 18px rgba(212, 175, 55, 0.25);
+    .tarot-back-symbol {
+      font-size: 1.5rem;
+      color: var(--gold);
+      opacity: 0.85;
     }
 
-    .tarot-card-scene.selectable:not(.flipped):hover {
-      transform: translateY(-4px);
+    .tarot-back-num {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
     }
 
-    .tarot-card-scene.selected-pulse .tarot-back {
-      border-color: #fde68a;
-      box-shadow: 0 0 22px rgba(253, 230, 138, 0.55);
+    .tarot-slot:not(.flipped):not(.locked):hover .tarot-back {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 18px rgba(230, 190, 106, 0.35);
     }
 
-    /* Mặt ngửa của lá bài */
+    /* Mặt trước lá bài */
     .tarot-front {
+      background: linear-gradient(165deg, #251547 0%, #120924 100%);
       transform: rotateY(180deg);
-      background: linear-gradient(170deg, #1f0f3d 0%, #110624 100%);
-      border: 1.5px solid rgba(245, 208, 97, 0.75);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+      justify-content: space-between;
+      padding: 10px 6px;
+    }
+
+    .card-tag-step {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      background: rgba(230, 190, 106, 0.14);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .card-art {
+      font-size: 1.85rem;
+      margin: 4px 0;
+      transition: transform 0.3s ease;
+    }
+
+    .card-art.reversed {
+      transform: rotate(180deg);
+      filter: hue-rotate(25deg);
+    }
+
+    .card-title-vi {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      line-height: 1.25;
+    }
+
+    .card-orient {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .card-orient.rev {
+      color: #fda4af;
+    }
+
+    /* KẾT QUẢ BƯỚC 1: KHỚP NĂNG LƯỢNG */
+    .energy-box {
+      background: rgba(11, 6, 22, 0.65);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 16px;
+    }
+
+    .energy-meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .energy-percent {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.8s ease;
+      background: linear-gradient(90deg, #9333ea, #e6be6a);
+    }
+
+    .reading-list {
       display: flex;
       flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .reading-item {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--gold);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+    }
+
+    .reading-item-head {
+      display: flex;
       justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 4px;
     }
 
-    /* Thanh năng lượng phát sáng */
-    .energy-bar-fill {
-      background: linear-gradient(90deg, #7c3aed 0%, #d4af37 55%, #fef08a 100%);
-      box-shadow: 0 0 16px rgba(245, 208, 97, 0.65);
-      transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    .reading-item-aspect {
+      font-size: 0.72rem;
+      color: #c4b5fd;
+      background: rgba(139, 92, 246, 0.18);
+      padding: 2px 7px;
+      border-radius: 4px;
     }
 
-    /* Tùy chỉnh thanh cuộn */
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0d051a;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #3d1e6d;
-      border-radius: 999px;
+    .reading-item p {
+      font-size: 0.84rem;
+      color: #e5dec9;
     }
 
-    /* Chế độ chụp màn hình gọn 1 khung */
-    .snapshot-overlay {
-      background: rgba(6, 2, 14, 0.94);
-      backdrop-filter: blur(10px);
+    .decision-bar {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .decision-bar button {
+      flex: 1 1 180px;
+    }
+
+    /* MODAL CHỤP MÀN HÌNH & LỊCH SỬ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 2, 12, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-y: auto;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      background: #140b26;
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px;
+      margin: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .modal-head h3 {
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    /* KHUNG THẺ CHỤP MÀN HÌNH 1 KHUNG GỌN */
+    .share-snapshot-card {
+      background: radial-gradient(circle at top, #28154d 0%, #0e071c 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px;
+      color: var(--text-main);
+    }
+
+    .snap-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(230, 190, 106, 0.25);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .snap-section-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin: 8px 0 6px;
+      font-weight: 700;
+    }
+
+    .snap-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .snap-mini-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(230, 190, 106, 0.3);
+      border-radius: 8px;
+      padding: 6px 5px;
+      text-align: center;
+    }
+
+    .snap-mini-pos {
+      font-size: 0.62rem;
+      color: #c4b5fd;
+      display: block;
+    }
+
+    .snap-mini-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      display: block;
+      margin: 2px 0;
+    }
+
+    .snap-mini-note {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+      display: block;
+    }
+
+    .history-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
-<body class="antialiased selection:bg-amber-400/30 selection:text-amber-200">
-
-  <!-- Nền sao huyền bí -->
-  <div class="starfield"></div>
-
-  <!-- Khung ứng dụng chính -->
-  <div id="appRoot" class="relative z-10 max-w-2xl mx-auto px-3.5 sm:px-6 pt-4 pb-16">
-    
-    <!-- HEADER -->
-    <header class="flex items-center justify-between gap-2 pb-4 border-b border-amber-400/20">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-300/20 to-purple-800/40 border border-amber-400/50 flex items-center justify-center shadow-lg">
-          <!-- Biểu tượng mặt trăng & ngôi sao -->
-          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-            <path d="M19 3v4M21 5h-4" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wider gold-text">TAROT EVERY DAY</h1>
-            <span id="piBadge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">π Pi</span>
-          </div>
-          <p id="todayDateLabel" class="text-xs text-purple-200/75">Đang tải lịch vũ trụ...</p>
-        </div>
+<body>
+  <div class="container">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>✦ Tarot Every Day</h1>
+        <p id="todayLabel">Nghi thức năng lượng mỗi ngày</p>
       </div>
-
-      <!-- Nhóm nút công cụ góc phải -->
-      <div class="flex items-center gap-1.5">
-        <button id="btnSoundToggle" type="button" title="Bật/Tắt âm thanh chuông thiền"
-          class="p-2.5 rounded-xl bg-mystic-800/80 hover:bg-mystic-700 border border-amber-400/25 text-amber-300 transition">
-          <svg id="iconSoundOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-          </svg>
-          <svg id="iconSoundOff" class="w-4 h-4 hidden text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
-          </svg>
-        </button>
-
-        <button id="btnOpenHistory" type="button"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-mystic-800/80 hover:bg-mystic-700 border border-amber-400/30 text-xs font-medium text-amber-200 transition">
-          <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
-          </svg>
-          <span>Lịch sử</span>
-        </button>
-
-        <button id="btnResetTest" type="button" title="Đặt lại ngày hôm nay (Chế độ kiểm thử)"
-          class="p-2.5 rounded-xl bg-mystic-900/80 hover:bg-rose-950/60 border border-purple-500/25 text-purple-300/70 hover:text-amber-300 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
-          </svg>
-        </button>
+      <div class="nav-actions">
+        <span id="piStatusBadge" class="pi-badge">Web Mode</span>
+        <button class="icon-btn" id="btnSound" title="Bật/Tắt âm thanh chuông">🔔 Âm</button>
+        <button class="icon-btn" id="btnHistory">📜 Lịch sử</button>
       </div>
     </header>
 
-    <!-- THÔNG BÁO NHẸ NHÀNG (TOAST / BANNER) -->
-    <div id="statusToast" class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-amber-400/10 border border-amber-400/35 text-xs text-amber-200 flex items-center justify-between gap-2">
-      <span id="statusToastText"></span>
-      <button type="button" onclick="hideToast()" class="text-amber-300/70 hover:text-amber-200 font-bold px-1">✕</button>
-    </div>
-
-    <!-- BANNER TRẠNG THÁI ĐÃ XEM HÔM NAY -->
-    <div id="alreadyDoneBanner" class="hidden mt-4 p-4 rounded-2xl bg-gradient-to-r from-mystic-800/90 via-mystic-700/70 to-mystic-800/90 gold-border">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <span class="inline-block text-[11px] uppercase tracking-wider text-amber-300/90 font-semibold mb-0.5">✦ Nghi thức hôm nay đã ghi nhận</span>
-          <p id="alreadyDoneDesc" class="text-sm text-purple-100/90">Bạn đã hoàn thành lượt kết nối năng lượng của ngày hôm nay.</p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btnReviewToday" type="button" class="px-3.5 py-2 rounded-xl gold-glow-btn text-xs font-semibold">
-            Xem lại ngày hôm nay
-          </button>
-          <button id="btnSnapshotFromBanner" type="button" class="px-3 py-2 rounded-xl bg-mystic-900/90 border border-amber-400/40 text-amber-200 text-xs font-medium hover:bg-mystic-800">
-            📸 Chụp màn hình
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- KHU VỰC GIỚI THIỆU & CHỌN CHẾ ĐỘ RÚT 3 LÁ ĐẦU -->
-    <section id="introControls" class="mt-5 p-4 sm:p-5 rounded-2xl bg-mystic-900/75 gold-border backdrop-blur-md">
-      <div class="text-center max-w-lg mx-auto">
-        <p class="text-xs uppercase tracking-[0.2em] text-amber-300/85 font-medium mb-1">Bộ 9 Lá Vũ Trụ Mỗi Ngày</p>
-        <h2 class="font-serif text-base sm:text-lg font-semibold text-white mb-2">Bước 1: Lắng Nghe Năng Lượng Hiện Tại</h2>
-        <p class="text-xs sm:text-sm text-purple-200/80 leading-relaxed">
-          Hít thở sâu và giữ tâm trí tĩnh lặng. 3 lá bài đầu tiên sẽ soi chiếu suy nghĩ, cảm xúc, áp lực hoặc mong muốn bên trong bạn ngay lúc này.
-        </p>
-      </div>
-
-      <!-- 2 Chế độ rút bài -->
-      <div id="modeSelectorBox" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <button id="btnAutoDraw3" type="button"
-          class="p-3.5 rounded-xl gold-glow-btn font-semibold text-xs sm:text-sm flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-          </svg>
-          <span>App tự rút 3 lá ngẫu nhiên</span>
-        </button>
-
-        <button id="btnManualSelect3" type="button"
-          class="p-3.5 rounded-xl bg-mystic-800/90 hover:bg-mystic-700 border border-amber-400/45 text-amber-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
-          <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
-          </svg>
-          <span>Tự bấm chọn 3 lá trong 9 lá</span>
-        </button>
-      </div>
-
-      <!-- Hướng dẫn khi đang ở chế độ tự bấm chọn -->
-      <div id="manualHintBar" class="hidden mt-3.5 py-2 px-3 rounded-xl bg-purple-950/80 border border-amber-400/35 text-center">
-        <p class="text-xs text-amber-200">
-          Hãy chạm vào <strong id="remainingPickCount" class="text-amber-300 text-sm">3</strong> lá bài úp bất kỳ bên dưới theo trực giác của bạn
-        </p>
-      </div>
-    </section>
-
-    <!-- BỘ 9 LÁ BÀI ÚP (KHU VỰC CHỌN BAN ĐẦU) -->
-    <section id="nineDeckSection" class="mt-5">
-      <div class="flex items-center justify-between mb-2.5 px-1">
-        <span class="text-xs font-medium text-amber-300/90 tracking-wide">✦ 9 Lá Bài Vũ Trụ Hôm Nay</span>
-        <span id="deckCounterLabel" class="text-xs text-purple-300/75">9 lá đang úp</span>
-      </div>
-      
-      <!-- Lưới 9 lá úp (3x3 trên mobile & desktop rất cân đối) -->
-      <div id="nineDeckGrid" class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-md mx-auto">
-        <!-- Render động bằng JS -->
-      </div>
-    </section>
-
-    <!-- KẾT QUẢ BƯỚC 1: 3 LÁ KIỂM TRA NĂNG LƯỢNG HIỆN TẠI -->
-    <section id="step1ResultSection" class="hidden mt-6 space-y-4">
-      <div class="flex items-center justify-between px-1">
-        <h3 class="font-serif text-sm sm:text-base font-bold text-amber-300 tracking-wide">
-          Ⅰ. Ba Lá Soi Chiếu Năng Lượng Hiện Tại
-        </h3>
-        <span class="text-[11px] text-purple-300/80">Tâm trí · Cảm xúc · Áp lực</span>
-      </div>
-
-      <!-- 3 thẻ bài đã lật -->
-      <div id="energyCardsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <!-- Render động 3 lá đầu -->
-      </div>
-
-      <!-- Khung đo mức độ khớp năng lượng -->
-      <div id="energyMeterCard" class="p-4 sm:p-5 rounded-2xl bg-mystic-900/90 gold-border">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs uppercase tracking-wider text-purple-200/80 font-medium">Độ đồng điệu năng lượng</span>
-          <span id="energyPercentBadge" class="font-serif text-xl sm:text-2xl font-bold gold-text">0%</span>
-        </div>
-
-        <!-- Thanh đo phát sáng -->
-        <div class="w-full h-3 rounded-full bg-mystic-950 border border-amber-400/25 overflow-hidden p-0.5">
-          <div id="energyBarFill" class="h-full rounded-full energy-bar-fill" style="width: 0%"></div>
-        </div>
-
-        <!-- Mô tả tổng hợp 3 lá -->
-        <p id="energySummaryText" class="mt-3 text-xs sm:text-sm text-purple-100/90 leading-relaxed"></p>
-
-        <!-- Thông báo & Hành động dựa trên ngưỡng 50% -->
-        <div id="energyDecisionBox" class="mt-4 pt-4 border-t border-amber-400/20">
-          <!-- Render động nút Mở 6 lá hoặc Lựa chọn Dừng lại / Tiếp tục -->
-        </div>
-      </div>
-    </section>
-
-    <!-- TRẠNG THÁI DỪNG LẠI BÌNH AN (NẾU < 50% VÀ NGƯỜI DÙNG CHỌN DỪNG) -->
-    <section id="pausedPeaceSection" class="hidden mt-6 p-5 rounded-2xl bg-mystic-900/85 gold-border text-center space-y-3">
-      <div class="w-12 h-12 mx-auto rounded-full bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
-          <path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
-        </svg>
-      </div>
-      <h3 class="font-serif text-base sm:text-lg font-bold text-amber-300">Bạn Đã Chọn Lắng Nghe & Nghỉ Ngơi</h3>
-      <p class="text-xs sm:text-sm text-purple-200/85 max-w-md mx-auto leading-relaxed">
-        Khi tần số chưa đồng điệu, việc dừng lại không phải là bỏ lỡ, mà là sự tôn trọng chính cảm xúc của bạn. Hãy dành hôm nay để thư giãn, uống một tách trà ấm và hẹn gặp lại vũ trụ vào ngày mai.
+    <!-- BƯỚC 1: BỘ 9 LÁ & KIỂM TRA NĂNG LƯỢNG 3 LÁ ĐẦU -->
+    <section class="panel" id="step1Panel">
+      <span class="step-badge">Bước 1 · Kiểm Tra Năng Lượng Hiện Tại</span>
+      <h2>Kết nối tần số của bạn hôm nay</h2>
+      <p class="panel-desc">
+        Hệ thống đã trải sẵn <strong>9 lá bài úp</strong> dành riêng cho ngày hôm nay. Hãy chọn <strong>3 lá đầu tiên</strong> để soi chiếu suy nghĩ, mong muốn, áp lực và cảm xúc hiện tại của bạn.
       </p>
-      <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
-        <button id="btnSnapshotPaused" type="button"
-          class="px-4 py-2 rounded-xl bg-mystic-800 border border-amber-400/40 text-amber-200 text-xs font-medium hover:bg-mystic-700">
-          📸 Chụp lại 3 lá năng lượng
-        </button>
-        <button id="btnOverrideContinue" type="button"
-          class="px-4 py-2 rounded-xl bg-transparent border border-purple-400/30 text-purple-300/80 text-xs hover:text-amber-200 hover:border-amber-400/40">
-          Vẫn muốn mở trải bài 6 lá
-        </button>
+
+      <div class="mode-controls" id="modeControls">
+        <button class="btn-primary" id="btnAutoPick">✨ Để app tự rút 3 lá</button>
+        <button class="btn-secondary active" id="btnManualMode">👆 Tự bấm chọn 3 lá</button>
+      </div>
+
+      <div class="status-hint" id="step1Hint">
+        Chạm vào <strong>3 lá bài bất kỳ</strong> trong 9 lá bên dưới để kiểm tra năng lượng (Đã chọn: 0/3)
+      </div>
+
+      <!-- LƯỚI 9 LÁ BÀI -->
+      <div class="deck-grid-9" id="deckGrid"></div>
+
+      <!-- KẾT QUẢ ĐO MỨC KHỚP NĂNG LƯỢNG 3 LÁ ĐẦU -->
+      <div class="energy-box hidden" id="energyResultBox">
+        <div class="energy-meter-head">
+          <div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">Mức độ khớp năng lượng hiện tại</div>
+            <div id="energyVerdictTitle" style="font-weight:700; font-size:0.98rem;"></div>
+          </div>
+          <div class="energy-percent" id="energyPercentText">0%</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="energyProgressFill" style="width:0%"></div>
+        </div>
+        <p id="energySummaryDesc" style="font-size:0.85rem; color:#e5dec9;"></p>
+
+        <!-- Diễn giải chi tiết 3 lá đầu -->
+        <div class="reading-list" id="step1Readings"></div>
+
+        <!-- Hành động tiếp theo (Mở 6 lá hoặc Dừng lại) -->
+        <div class="decision-bar" id="step1DecisionBar"></div>
       </div>
     </section>
 
-    <!-- KẾT QUẢ BƯỚC 2: TRẢI BÀI 6 LÁ TRONG NGÀY -->
-    <section id="step2SpreadSection" class="hidden mt-7 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-        <div>
-          <span class="text-[11px] uppercase tracking-widest text-amber-300/80 font-semibold">Bước 2 · Khai Mở Thông Điệp</span>
-          <h3 class="font-serif text-base sm:text-lg font-bold gold-text">Ⅱ. Trải Bài 6 Lá Dành Cho Hôm Nay</h3>
-        </div>
-        <button id="btnFlipAllSix" type="button"
-          class="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-200 text-xs font-medium transition">
-          ✨ Lật mở tất cả 6 lá
-        </button>
+    <!-- BƯỚC 2: TRẢI BÀI 6 LÁ TRONG NGÀY -->
+    <section class="panel hidden" id="step2Panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span class="step-badge">Bước 2 · Trải Bài Định Hướng Trong Ngày</span>
+        <button class="icon-btn" id="btnOpenSnapshot">📸 Chụp ảnh trải bài</button>
+      </div>
+      <h2>Thông điệp 6 lá dành cho ngày hôm nay</h2>
+      <p class="panel-desc">
+        6 lá bài còn lại đã được mở theo đúng thứ tự trên bàn bài của bạn. Hãy đón nhận từng gợi mở một cách nhẹ nhàng và tỉnh thức.
+      </p>
+
+      <div class="reading-list" id="step2Readings"></div>
+
+      <div class="energy-box" style="margin-top:16px;">
+        <div style="font-weight:700; color:var(--gold); font-size:0.9rem; margin-bottom:4px;">✦ Lời nhắn tổng hợp trong ngày</div>
+        <p id="dailySynthesisText" style="font-size:0.86rem; color:#f4efe6;"></p>
       </div>
 
-      <!-- Lưới 6 lá bài theo 6 vị trí -->
-      <div id="sixSpreadGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <!-- Render động 6 lá -->
-      </div>
-
-      <!-- Tổng hợp thông điệp ngày hôm nay -->
-      <div id="dailySynthesisBox" class="hidden p-5 rounded-2xl bg-gradient-to-b from-mystic-800/95 to-mystic-950/95 gold-border space-y-3">
-        <div class="flex items-center gap-2">
-          <span class="text-amber-300 text-base">✦</span>
-          <h4 class="font-serif text-sm sm:text-base font-bold text-amber-300 tracking-wide">Tổng Hợp Thông Điệp Ngày Hôm Nay</h4>
-        </div>
-        <p id="dailySynthesisText" class="text-xs sm:text-sm text-purple-100/90 leading-relaxed"></p>
-        
-        <div class="pt-3 border-t border-amber-400/20 flex flex-wrap items-center justify-between gap-2.5">
-          <span class="text-[11px] text-purple-300/75">Lưu giữ thông điệp hoặc chia sẻ lên cộng đồng Pi</span>
-          <div class="flex items-center gap-2">
-            <button id="btnOpenSnapshot" type="button"
-              class="px-4 py-2 rounded-xl gold-glow-btn text-xs font-semibold flex items-center gap-1.5">
-              <span>📸 Chế độ Chụp Màn Hình</span>
-            </button>
-          </div>
-        </div>
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-primary" style="flex:1;" id="btnOpenSnapshotBottom">📸 Mở khung chụp màn hình chia sẻ</button>
+        <button class="btn-secondary" id="btnResetToday" title="Chỉ dùng để test lại trải bài hôm nay">↻ Trải lại (Test)</button>
       </div>
     </section>
   </div>
 
-  <!-- MODAL 1: CHẾ ĐỘ CHỤP MÀN HÌNH GỌN TRÊN 1 KHUNG -->
-  <div id="snapshotModal" class="hidden fixed inset-0 z-50 snapshot-overlay overflow-y-auto p-3 sm:p-5 flex items-start sm:items-center justify-center">
-    <div class="w-full max-w-md my-auto">
-      <!-- Thanh điều khiển trên cùng (ẩn nhẹ khi chụp nếu muốn) -->
-      <div class="flex items-center justify-between mb-2.5 px-1">
-        <span class="text-xs text-amber-200/90">✨ Chụp màn hình khung thẻ bên dưới để chia sẻ</span>
-        <button id="btnCloseSnapshot" type="button"
-          class="px-3 py-1 rounded-lg bg-mystic-800 border border-amber-400/40 text-xs text-amber-200 hover:bg-mystic-700">
-          Đóng ✕
-        </button>
+  <!-- MODAL CHỤP MÀN HÌNH 1 KHUNG GỌN -->
+  <div class="modal-backdrop" id="snapshotModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>📸 Khung Chụp Màn Hình Trải Bài</h3>
+        <button class="icon-btn" id="btnCloseSnapshot">✕ Đóng</button>
       </div>
-
-      <!-- Khung thẻ bài chuẩn tỉ lệ đẹp để chụp màn hình -->
-      <div id="snapshotCardFrame" class="p-4 sm:p-5 rounded-3xl bg-gradient-to-b from-[#1f0e3d] via-[#120726] to-[#0a0317] border-2 border-amber-400/60 shadow-2xl space-y-3.5">
-        <div class="flex items-center justify-between border-b border-amber-400/25 pb-2.5">
-          <div>
-            <h3 class="font-serif text-sm font-bold tracking-wider gold-text">TAROT EVERY DAY</h3>
-            <p id="snapDateText" class="text-[11px] text-purple-200/80"></p>
-          </div>
-          <div class="text-right">
-            <span class="text-[10px] uppercase tracking-wider text-purple-300/75 block">Khớp năng lượng</span>
-            <span id="snapPercentText" class="font-serif text-base font-bold text-amber-300"></span>
-          </div>
-        </div>
-
-        <!-- 3 lá năng lượng thu gọn -->
-        <div>
-          <p class="text-[10px] uppercase tracking-wider text-amber-300/85 font-semibold mb-1.5">Ⅰ. Năng lượng hiện tại (3 lá)</p>
-          <div id="snapThreeGrid" class="grid grid-cols-3 gap-2"></div>
-        </div>
-
-        <!-- 6 lá trải bài thu gọn (nếu có) -->
-        <div id="snapSixWrapper">
-          <p class="text-[10px] uppercase tracking-wider text-amber-300/85 font-semibold mb-1.5">Ⅱ. Trải bài trong ngày (6 lá)</p>
-          <div id="snapSixGrid" class="grid grid-cols-2 gap-1.5"></div>
-        </div>
-
-        <!-- Lời nhắn chốt gọn -->
-        <div class="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/25">
-          <p id="snapAdviceText" class="text-[11px] text-amber-100/95 leading-snug italic"></p>
-        </div>
-
-        <div class="flex items-center justify-between text-[10px] text-purple-300/60 pt-0.5">
-          <span>✦ Pi Network dApp · Tarot Every Day</span>
-          <span>1 Lượt Mỗi Ngày</span>
-        </div>
-      </div>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+        Toàn bộ 3 lá năng lượng và 6 lá trải bài trong ngày đã được gói gọn trong một khung dưới đây để bạn chụp màn hình chia sẻ lên cộng đồng Pi:
+      </p>
+      <div class="share-snapshot-card" id="snapshotCardContent"></div>
     </div>
   </div>
 
-  <!-- MODAL 2: LỊCH SỬ CÁC NGÀY ĐÃ XEM -->
-  <div id="historyModal" class="hidden fixed inset-0 z-50 snapshot-overlay overflow-y-auto p-3 sm:p-6 flex items-start justify-center">
-    <div class="w-full max-w-xl bg-mystic-900 border border-amber-400/40 rounded-2xl shadow-2xl overflow-hidden my-4">
-      <div class="p-4 border-b border-amber-400/25 flex items-center justify-between bg-mystic-950/70">
-        <div class="flex items-center gap-2">
-          <span class="text-amber-300">📜</span>
-          <h3 class="font-serif text-base font-bold text-amber-300">Lịch Sử Trải Bài Các Ngày</h3>
-        </div>
-        <button id="btnCloseHistory" type="button"
-          class="px-3 py-1.5 rounded-xl bg-mystic-800 text-xs text-purple-200 hover:text-amber-200 border border-purple-500/30">
-          Đóng ✕
-        </button>
+  <!-- MODAL LỊCH SỬ CÁC NGÀY ĐÃ XEM -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>📜 Lịch Sử Trải Bài Theo Ngày</h3>
+        <button class="icon-btn" id="btnCloseHistory">✕ Đóng</button>
       </div>
-
-      <div id="historyListContainer" class="p-4 max-h-[75vh] overflow-y-auto space-y-3">
-        <!-- Render động lịch sử -->
-      </div>
+      <div id="historyListContainer"></div>
     </div>
   </div>
 
   <script>
-    /* =========================================================================
-       1. TÍCH HỢP AN TOÀN PI NETWORK SDK (TỰ ĐỘNG NHẬN DIỆN PI BROWSER)
-       ========================================================================= */
-    (function initPiEnvironment() {
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. KHỞI TẠO PI NETWORK SDK AN TOÀN (KHÔNG LỖI KHI CHẠY WEB THƯỜNG)
+         ===================================================================== */
+      const piBadge = document.getElementById("piStatusBadge");
       try {
-        if (typeof window.Pi !== 'undefined') {
+        if (window.Pi && typeof window.Pi.init === "function") {
           window.Pi.init({ version: "2.0", sandbox: false });
-          const badge = document.getElementById('piBadge');
-          if (badge) badge.classList.remove('hidden');
+          piBadge.textContent = "Pi Browser Ready";
         }
       } catch (e) {
-        // Chạy độc lập ngoài Pi Browser sẽ bỏ qua êm ái, không báo lỗi
+        piBadge.textContent = "Standalone Web";
       }
-    })();
 
-    /* =========================================================================
-       2. HỆ THỐNG ÂM THANH CHUÔNG THIỀN & LẬT BÀI (WEB AUDIO API - KHÔNG CẦN URL)
-       ========================================================================= */
-    let soundEnabled = true;
-    let audioCtx = null;
+      /* =====================================================================
+         2. ÂM THANH CHUÔNG THIỀN NHẸ BẰNG WEB AUDIO API
+         ===================================================================== */
+      let soundEnabled = true;
+      let audioCtx = null;
 
-    function playMysticSound(type = 'flip') {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AudioContext();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        if (type === 'flip') {
-          // Tiếng lật bài thanh nhẹ
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      function playChime(freq = 528, duration = 0.45) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.17);
-        } else if (type === 'chime') {
-          // Tiếng chuông thiền ngân vàng ánh kim
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(528, now); // Tần số 528Hz thư giãn
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.3);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 1.35);
-        }
-      } catch (err) {
-        // Bỏ qua nếu thiết bị chặn audio
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (err) {}
       }
-    }
 
-    /* =========================================================================
-       3. BỘ DỮ LIỆU ĐẦY ĐỦ 78 LÁ TAROT RIDER-WAITE TIẾNG VIỆT
-          Mỗi lá gồm: id, nameVi, nameEn, arcana, suit, numeral,
-          energy (diễn giải tình trạng hiện tại - Bước 1),
-          daily (diễn giải trải bài trong ngày - Bước 2),
-          baseMatch (hệ số cộng hưởng tự nhiên 45-95 để phối hợp tạo % khớp)
-       ========================================================================= */
-    const MAJOR_ARCANA = [
-      { id: 0, num: "0", nameVi: "Kẻ Khờ", nameEn: "The Fool", suit: "major", baseMatch: 78,
-        energy: "Tâm trí bạn đang khao khát sự tự do, một khởi đầu mới mẻ hoặc muốn rũ bỏ những quy tắc gò bó hiện tại.",
-        daily: "Hãy mở lòng đón nhận trải nghiệm mới với tinh thần nhẹ nhõm. Một bước đi tự nhiên hôm nay sẽ mở ra cánh cửa bất ngờ." },
-      { id: 1, num: "Ⅰ", nameVi: "Nhà Ảo Thuật", nameEn: "The Magician", suit: "major", baseMatch: 86,
-        energy: "Bạn đang tập trung cao độ vào mục tiêu của mình và cảm thấy bên trong có đủ nguồn lực để biến ý tưởng thành hiện thực.",
-        daily: "Thời điểm thuận lợi để chủ động khởi xướng. Mọi kỹ năng và sự khéo léo của bạn đều đang ở trạng thái sẵn sàng." },
-      { id: 2, num: "Ⅱ", nameVi: "Nữ Tu Tế", nameEn: "The High Priestess", suit: "major", baseMatch: 82,
-        energy: "Bạn đang hướng nội, lắng nghe trực giác và giữ cho riêng mình những suy tư sâu kín chưa muốn bộc lộ ra ngoài.",
-        daily: "Đừng vội vàng quyết định theo số đông. Hãy tin vào tiếng nói tĩnh lặng bên trong bạn trước mọi thông tin hôm nay." },
-      { id: 3, num: "Ⅲ", nameVi: "Nữ Hoàng", nameEn: "The Empress", suit: "major", baseMatch: 88,
-        energy: "Cảm xúc của bạn đang giàu sự quan tâm, mong muốn được nuôi dưỡng, chăm sóc bản thân hoặc vun đắp cho người thân yêu.",
-        daily: "Năng lượng ấm áp và trù phú bao bọc lấy bạn. Hãy tận hưởng vẻ đẹp đời sống và cho phép bản thân được yêu thương." },
-      { id: 4, num: "Ⅳ", nameVi: "Hoàng Đế", nameEn: "The Emperor", suit: "major", baseMatch: 76,
-        energy: "Bạn đang gánh trên vai trách nhiệm rõ ràng, mong muốn kiểm soát trật tự và tạo dựng sự ổn định vững chắc.",
-        daily: "Sự kỷ luật và nguyên tắc rõ ràng sẽ giúp bạn giải quyết gọn gàng công việc. Giữ vững lập trường nhưng đừng quá cứng nhắc." },
-      { id: 5, num: "Ⅴ", nameVi: "Giáo Hoàng", nameEn: "The Hierophant", suit: "major", baseMatch: 74,
-        energy: "Bạn đang tìm kiếm một lời khuyên đáng tin cậy, một giá trị truyền thống hoặc sự đồng thuận từ những người xung quanh.",
-        daily: "Học hỏi từ kinh nghiệm đi trước hoặc chia sẻ tri thức với người khác sẽ mang lại cho bạn sự an tâm vững vàng." },
-      { id: 6, num: "Ⅵ", nameVi: "Tình Nhân", nameEn: "The Lovers", suit: "major", baseMatch: 85,
-        energy: "Trái tim bạn đang hướng về sự kết nối, hòa hợp hoặc đứng trước một lựa chọn cần sự đồng điệu giữa lý trí và cảm xúc.",
-        daily: "Những cuộc trò chuyện chân thành sẽ làm sâu sắc thêm mối quan hệ. Hãy chọn điều thực sự phù hợp với giá trị cốt lõi của bạn." },
-      { id: 7, num: "Ⅶ", nameVi: "Cỗ Xe Chiến Thắng", nameEn: "The Chariot", suit: "major", baseMatch: 80,
-        energy: "Bạn đang mang quyết tâm tiến về phía trước rất mạnh mẽ, dù đôi lúc phải nỗ lực dung hòa những luồng suy nghĩ trái chiều.",
-        daily: "Giữ vững tay lái và tập trung vào một hướng duy nhất. Sự kiên định sẽ giúp bạn vượt qua trở ngại nhỏ trong ngày." },
-      { id: 8, num: "Ⅷ", nameVi: "Sức Mạnh", nameEn: "Strength", suit: "major", baseMatch: 87,
-        energy: "Bạn đang dùng sự kiên nhẫn và bao dung để làm dịu đi những căng thẳng nội tâm thay vì phản ứng nóng vội.",
-        daily: "Sức mạnh thật sự hôm nay nằm ở sự mềm mại và điềm tĩnh. Lòng trắc ẩn của bạn có khả năng cảm hóa tình huống khó." },
-      { id: 9, num: "Ⅸ", nameVi: "Ẩn Sĩ", nameEn: "The Hermit", suit: "major", baseMatch: 64,
-        energy: "Bạn đang cần một khoảng lặng tách biệt khỏi ồn ào để chiêm nghiệm, tự hỏi bản thân thực sự cần gì lúc này.",
-        daily: "Dành thời gian một mình để sắp xếp lại suy nghĩ sẽ giúp bạn nhìn thấu bản chất vấn đề mà không bị ngoại cảnh chi phối." },
-      { id: 10, num: "Ⅹ", nameVi: "Bánh Xe Số Phận", nameEn: "Wheel of Fortune", suit: "major", baseMatch: 81,
-        energy: "Bạn cảm nhận rõ sự xoay chuyển của hoàn cảnh xung quanh, vừa hồi hộp trông mong vừa học cách thích nghi với thay đổi.",
-        daily: "Một bước ngoặt nhỏ hoặc cơ hội tình cờ có thể gõ cửa. Hãy linh hoạt đón nhận dòng chảy tự nhiên của ngày hôm nay." },
-      { id: 11, num: "Ⅺ", nameVi: "Công Lý", nameEn: "Justice", suit: "major", baseMatch: 75,
-        energy: "Tâm trí bạn đang cân nhắc đúng – sai, công bằng và minh bạch trong một vấn đề hoặc mối quan hệ hiện tại.",
-        daily: "Sự khách quan và trung thực sẽ bảo vệ bạn. Mọi nỗ lực công tâm bạn gieo xuống đều mang lại kết quả xứng đáng." },
-      { id: 12, num: "Ⅻ", nameVi: "Người Treo Ngược", nameEn: "The Hanged Man", suit: "major", baseMatch: 52,
-        energy: "Bạn đang cảm thấy mọi thứ hơi chững lại, buộc phải tạm dừng và nhìn sự việc từ một góc độ hoàn toàn khác.",
-        daily: "Đừng cố thúc ép tiến độ hôm nay. Khi bạn buông bỏ sự kiểm soát vội vã, một góc nhìn sáng suốt mới sẽ tự xuất hiện." },
-      { id: 13, num: "ⅩⅢ", nameVi: "Sự Chuyển Hóa", nameEn: "Death", suit: "major", baseMatch: 58,
-        energy: "Bên trong bạn đang diễn ra quá trình khép lại một thói quen, một nỗi bận tâm cũ để nhường chỗ cho sự tái sinh.",
-        daily: "Chấp nhận buông xuống điều không còn phù hợp sẽ giúp bạn nhẹ nhõm ngay lập tức. Kết thúc cũ chính là khởi đầu mới." },
-      { id: 14, num: "ⅩⅣ", nameVi: "Sự Điều Độ", nameEn: "Temperance", suit: "major", baseMatch: 89,
-        energy: "Bạn đang tìm lại điểm cân bằng, muốn chữa lành những xao động cảm xúc và sống chậm rãi, hài hòa hơn.",
-        daily: "Sự kiên nhẫn và điều độ giúp mọi việc trôi chảy êm ái. Hãy giữ nhịp sống vừa phải và dung hòa các mối quan hệ." },
-      { id: 15, num: "ⅩⅤ", nameVi: "Ác Quỷ", nameEn: "The Devil", suit: "major", baseMatch: 44,
-        energy: "Bạn đang cảm thấy bị ràng buộc bởi một nỗi lo âu, áp lực thói quen hoặc sự kỳ vọng khiến tâm trí chưa thực sự tự do.",
-        daily: "Nhận diện rõ điều gì đang níu giữ năng lượng của bạn. Chỉ cần bạn tỉnh thức, sợi dây ràng buộc vô hình ấy sẽ tự nới lỏng." },
-      { id: 16, num: "ⅩⅥ", nameVi: "Tòa Tháp", nameEn: "The Tower", suit: "major", baseMatch: 40,
-        energy: "Bên trong bạn đang có sự xáo trộn bất ngờ hoặc một nhận thức mới làm lung lay suy nghĩ cũ vốn dĩ bạn vẫn tin.",
-        daily: "Nếu có kế hoạch thay đổi đột xuất, hãy bình tĩnh đón nhận. Những gì không vững chắc rời đi để bạn xây nền tảng thật hơn." },
-      { id: 17, num: "ⅩⅦ", nameVi: "Ngôi Sao", nameEn: "The Star", suit: "major", baseMatch: 92,
-        energy: "Tâm hồn bạn đang hướng về niềm hy vọng tươi sáng, sự bình yên và niềm tin dịu dàng vào chặng đường phía trước.",
-        daily: "Một ngày tràn đầy cảm hứng chữa lành và sự thanh thản. Hãy giữ vững niềm tin vì vũ trụ đang âm thầm nâng đỡ bạn." },
-      { id: 18, num: "ⅩⅧ", nameVi: "Mặt Trăng", nameEn: "The Moon", suit: "major", baseMatch: 48,
-        energy: "Cảm xúc của bạn đang hơi nhạy cảm, mơ hồ hoặc có những nỗi lo lắng thầm kín chưa gọi thành tên rõ ràng.",
-        daily: "Đừng để trí tưởng tượng phóng đại nỗi lo. Hãy chờ ánh sáng rõ ràng trước khi đưa ra kết luận quan trọng trong hôm nay." },
-      { id: 19, num: "ⅩⅨ", nameVi: "Mặt Trời", nameEn: "The Sun", suit: "major", baseMatch: 94,
-        energy: "Năng lượng của bạn đang ấm áp, cởi mở và khao khát niềm vui giản dị, rõ ràng trong cuộc sống.",
-        daily: "Ánh sáng tích cực lan tỏa trong mọi việc bạn làm. Sự chân thành và nhiệt huyết giúp bạn thu hút những điều tốt đẹp." },
-      { id: 20, num: "ⅩⅩ", nameVi: "Phán Xét", nameEn: "Judgement", suit: "major", baseMatch: 79,
-        energy: "Bạn đang tự đánh giá lại chặng đường đã qua và lắng nghe tiếng gọi thức tỉnh bên trong để bước sang trang mới.",
-        daily: "Tha thứ cho những điều chưa trọn vẹn ở quá khứ sẽ giúp bạn đón nhận một quyết định sáng suốt và nhẹ lòng hôm nay." },
-      { id: 21, num: "ⅩⅪ", nameVi: "Thế Giới", nameEn: "The World", suit: "major", baseMatch: 91,
-        energy: "Bạn cảm thấy sự trọn vẹn, hài lòng với những nỗ lực đã bỏ ra và sẵn sàng khép lại một chu kỳ thành công.",
-        daily: "Một ngày viên mãn và kết nối hài hòa. Hãy ghi nhận thành quả của bản thân trước khi mở ra hành trình tiếp theo." }
-    ];
+      document.getElementById("btnSound").addEventListener("click", function () {
+        soundEnabled = !soundEnabled;
+        this.textContent = soundEnabled ? "🔔 Âm" : "🔕 Tắt";
+        if (soundEnabled) playChime(660, 0.3);
+      });
 
-    // Bộ Ẩn Phụ (56 lá: Gậy, Cốc, Kiếm, Tiền)
-    const SUIT_META = {
-      wands: {
-        nameVi: "Gậy", nameEn: "Wands", symbol: "🔥",
-        ranks: [
-          { r: "Ace", vi: "Át Gậy", m: 85, e: "Một tia lửa cảm hứng mới đang nhen nhóm trong suy nghĩ, thôi thúc bạn muốn bắt tay làm điều gì đó.", d: "Nguồn năng lượng sáng tạo dồi dào. Hãy nắm bắt ý tưởng mới nảy ra trong hôm nay." },
-          { r: "2", vi: "Hai Gậy", m: 76, e: "Bạn đang đứng nhìn về phía trước, cân nhắc mở rộng kế hoạch hoặc chọn hướng đi tiếp theo.", d: "Dành thời gian hoạch định tầm nhìn dài hạn sẽ giúp bạn tự tin hơn với lựa chọn của mình." },
-          { r: "3", vi: "Ba Gậy", m: 81, e: "Bạn đang trông mong thành quả từ những hạt giống đã gieo và sẵn sàng đón chờ tín hiệu mở rộng.", d: "Sự kiên nhẫn chờ đợi bắt đầu mang lại tín hiệu khả quan. Hãy giữ tầm nhìn rộng mở." },
-          { r: "4", vi: "Bốn Gậy", m: 90, e: "Tâm trạng bạn hướng về sự ấm cúng, ổn định và niềm vui sum vầy bên những người thân quen.", d: "Một ngày bình yên, thuận hòa để tận hưởng thành quả nhỏ và chia sẻ niềm vui cùng mọi người." },
-          { r: "5", vi: "Năm Gậy", m: 53, e: "Bên trong bạn đang có chút xáo trộn hoặc áp lực từ những ý kiến trái chiều xung quanh.", d: "Giữ bình tĩnh trước những tranh luận nhỏ. Xem sự khác biệt là góc nhìn tham khảo thay vì đối đầu." },
-          { r: "6", vi: "Sáu Gậy", m: 87, e: "Bạn mong muốn nỗ lực của mình được ghi nhận và đang dần lấy lại sự tự tin vững vàng.", d: "Tin vui hoặc sự công nhận xứng đáng có thể đến với bạn. Hãy đón nhận với sự khiêm nhường." },
-          { r: "7", vi: "Bảy Gậy", m: 62, e: "Bạn đang ở thế phòng vệ, cố gắng bảo vệ quan điểm hoặc không gian riêng trước áp lực bên ngoài.", d: "Kiên định với giá trị đúng đắn của bạn, nhưng đừng quên thả lỏng vai để đỡ mệt mỏi." },
-          { r: "8", vi: "Tám Gậy", m: 83, e: "Suy nghĩ của bạn đang chuyển động rất nhanh, mong muốn mọi việc sớm thông suốt và có câu trả lời.", d: "Tin tức và tiến độ công việc diễn ra nhanh chóng. Hãy sẵn sàng phản hồi linh hoạt." },
-          { r: "9", vi: "Chín Gậy", m: 55, e: "Bạn hơi mệt mỏi sau một chặng đường dài nhưng vẫn bền bỉ giữ vững tinh thần không bỏ cuộc.", d: "Chỉ còn một đoạn ngắn nữa thôi. Hãy nghỉ ngơi lấy sức thay vì gồng mình quá mức." },
-          { r: "10", vi: "Mười Gậy", m: 46, e: "Bạn đang ôm đồm quá nhiều trách nhiệm cùng lúc, cảm thấy đôi vai nặng trĩu áp lực.", d: "Học cách chia sẻ bớt gánh nặng hoặc tạm gác việc chưa gấp để trả lại sự nhẹ nhõm cho tâm trí." },
-          { r: "Page", vi: "Tiểu Đồng Gậy", m: 82, e: "Sự tò mò và hào hứng khám phá điều mới mẻ đang mang lại làn gió tươi trẻ cho tâm hồn bạn.", d: "Hãy thử tiếp cận công việc hôm nay với sự nhiệt tình và tinh thần ham học hỏi." },
-          { r: "Knight", vi: "Kỵ Sĩ Gậy", m: 78, e: "Bạn đang tràn đầy nhiệt huyết hành động và muốn tiến nhanh tới điều mình khao khát.", d: "Năng lượng bứt phá mạnh mẽ, chỉ cần lưu ý quan sát kỹ trước khi hành động vội vàng." },
-          { r: "Queen", vi: "Nữ Hoàng Gậy", m: 86, e: "Bạn cảm thấy ấm áp, tự tin vào sức hút tự nhiên và khả năng truyền cảm hứng của bản thân.", d: "Sự tự tin và chân thành giúp bạn tỏa sáng tự nhiên trong mọi cuộc gặp gỡ hôm nay." },
-          { r: "King", vi: "Vua Gậy", m: 84, e: "Bạn đang giữ tâm thế chủ động, có tầm nhìn rõ ràng và muốn dẫn dắt mọi việc đi đúng hướng.", d: "Khả năng quyết đoán và tinh thần lạc quan của bạn sẽ truyền động lực tích cực cho tập thể." }
-        ]
-      },
-      cups: {
-        nameVi: "Cốc", nameEn: "Cups", symbol: "💧",
-        ranks: [
-          { r: "Ace", vi: "Át Cốc", m: 91, e: "Trái tim bạn đang mở rộng, khao khát sự dịu dàng, bình an và những rung cảm chân thành.", d: "Một khởi đầu cảm xúc tươi mới. Hãy mở lòng đón nhận sự quan tâm và niềm vui giản dị." },
-          { r: "2", vi: "Hai Cốc", m: 89, e: "Bạn đang hướng tới sự thấu hiểu, đồng điệu và kết nối bình đẳng với một người quan trọng.", d: "Sự lắng nghe và sẻ chia chân thành giúp mối quan hệ trở nên gắn kết, ấm áp hơn." },
-          { r: "3", vi: "Ba Cốc", m: 88, e: "Tâm trạng bạn mong muốn sự vui vẻ, kết nối bạn bè và bầu không khí nhẹ nhàng tích cực.", d: "Một ngày thuận lợi cho các cuộc trò chuyện thân mật, hợp tác vui vẻ và sẻ chia niềm vui." },
-          { r: "4", vi: "Bốn Cốc", m: 57, e: "Bạn đang hơi trầm lắng, có chút chán nản nhẹ hoặc chưa thực sự hứng thú với những gì đang diễn ra.", d: "Đừng mải nhìn vào điều chưa có mà bỏ lỡ một cơ hội nhỏ đang lặng lẽ xuất hiện ngay bên cạnh." },
-          { r: "5", vi: "Năm Cốc", m: 45, e: "Bạn đang vương vấn một chút tiếc nuối về chuyện đã qua khiến lòng chưa hoàn toàn nhẹ nhõm.", d: "Cho phép bản thân buồn một chút rồi nhẹ nhàng quay lại trân trọng những điều tốt đẹp vẫn đang hiện hữu." },
-          { r: "6", vi: "Sáu Cốc", m: 84, e: "Tâm trí bạn đang tìm về những ký ức ấm áp, sự hồn nhiên và cảm giác được che chở an toàn.", d: "Sự tử tế giản dị hoặc một cuộc gặp gỡ gợi nhớ kỷ niệm đẹp sẽ sưởi ấm trái tim bạn hôm nay." },
-          { r: "7", vi: "Bảy Cốc", m: 54, e: "Bạn đang có nhiều mong muốn và lựa chọn đan xen trong đầu, đôi lúc thấy hơi phân vân chưa chốt được.", d: "Hãy chọn ra một ưu tiên thực tế nhất cho ngày hôm nay thay vì cố ôm trọn mọi giấc mơ cùng lúc." },
-          { r: "8", vi: "Tám Cốc", m: 60, e: "Bạn cảm thấy đã đến lúc rời xa một thói quen hoặc tình huống không còn mang lại niềm vui trọn vẹn.", d: "Lắng nghe tiếng gọi của sự bình yên nội tâm. Bước lùi hôm nay là để tìm giá trị sâu sắc hơn." },
-          { r: "9", vi: "Chín Cốc", m: 92, e: "Bạn đang cảm thấy hài lòng, biết ơn những gì mình đang có và tận hưởng sự thư thái tinh thần.", d: "Năng lượng thỏa nguyện bao bọc lấy bạn. Hãy tận hưởng trọn vẹn khoảnh khắc bình an này." },
-          { r: "10", vi: "Mười Cốc", m: 93, e: "Mong ước sâu thẳm của bạn lúc này là sự hòa thuận, bình yên trọn vẹn trong gia đình và nội tâm.", d: "Sự hài hòa lan tỏa trong các mối quan hệ. Một ngày đong đầy yêu thương và sự gắn kết." },
-          { r: "Page", vi: "Tiểu Đồng Cốc", m: 83, e: "Tâm hồn bạn đang nhạy cảm, giàu trí tưởng tượng và sẵn sàng đón nhận những thông điệp dịu dàng.", d: "Hãy lắng nghe trực giác và đừng ngại bày tỏ sự quan tâm chân thành của bạn tới người khác." },
-          { r: "Knight", vi: "Kỵ Sĩ Cốc", m: 81, e: "Bạn đang sống theo tiếng gọi của trái tim, mong muốn mang sự lãng mạn và tử tế vào cuộc sống.", d: "Một lời đề nghị dễ chịu hoặc cơ hội thể hiện sự tinh tế sẽ giúp ngày hôm nay thêm thi vị." },
-          { r: "Queen", vi: "Nữ Hoàng Cốc", m: 87, e: "Cảm xúc của bạn sâu lắng, giàu lòng trắc ẩn và có khả năng thấu cảm tinh tế với người xung quanh.", d: "Giữ sự dịu dàng nhưng đừng quên bảo vệ ranh giới cảm xúc để bản thân luôn được bình an." },
-          { r: "King", vi: "Vua Cốc", m: 85, e: "Bạn đang giữ được sự điềm tĩnh nội tâm, biết làm chủ cảm xúc trước những biến động bên ngoài.", d: "Sự chín chắn và lòng bao dung giúp bạn trở thành điểm tựa tinh thần vững vàng trong ngày." }
-        ]
-      },
-      swords: {
-        nameVi: "Kiếm", nameEn: "Swords", symbol: "🌬️",
-        ranks: [
-          { r: "Ace", vi: "Át Kiếm", m: 79, e: "Tâm trí bạn đang khao khát sự rõ ràng, minh bạch và muốn nhìn thẳng vào sự thật cốt lõi.", d: "Một khoảnh khắc sáng tỏ giúp bạn gỡ rối suy nghĩ. Hãy giao tiếp thẳng thắn và chân thành." },
-          { r: "2", vi: "Hai Kiếm", m: 51, e: "Bạn đang tạm khép lòng để cân nhắc giữa hai lựa chọn, chưa thực sự sẵn sàng đưa ra quyết định cuối.", d: "Đừng ép mình chọn khi thông tin chưa đủ. Hãy thả lỏng tâm trí để trực giác dẫn đường." },
-          { r: "3", vi: "Ba Kiếm", m: 42, e: "Bên trong bạn đang có một vết xước cảm xúc hoặc nỗi buồn thầm lặng cần được vỗ về, chữa lành.", d: "Hãy dịu dàng với chính mình hôm nay. Chấp nhận nỗi buồn là bước đầu tiên để trái tim nhẹ nhõm." },
-          { r: "4", vi: "Bốn Kiếm", m: 63, e: "Tâm trí bạn đang kêu gọi sự nghỉ ngơi, tạm dừng suy nghĩ quá nhiều để phục hồi năng lượng.", d: "Một khoảng nghỉ yên tĩnh trong ngày là vô cùng cần thiết. Hãy cho phép mình chậm lại." },
-          { r: "5", vi: "Năm Kiếm", m: 47, e: "Bạn đang cảm thấy mệt mỏi vì những bất đồng quan điểm hoặc áp lực phải chứng minh bản thân.", d: "Chọn sự bình yên thay vì tranh thắng thua. Lùi một bước hôm nay giúp bạn giữ trọn năng lượng." },
-          { r: "6", vi: "Sáu Kiếm", m: 72, e: "Bạn đang dần rời xa vùng nước động của lo âu để hướng về bến bờ tĩnh lặng và nhẹ nhàng hơn.", d: "Mọi thứ đang chuyển biến theo hướng êm đềm hơn. Hãy kiên nhẫn bước tiếp từng bước nhỏ." },
-          { r: "7", vi: "Bảy Kiếm", m: 56, e: "Bạn đang giữ sự thận trọng, muốn quan sát kỹ lưỡng trước khi chia sẻ hết suy nghĩ của mình.", d: "Sự khéo léo và kín đáo giúp bạn tránh được phiền phức không đáng có trong hôm nay." },
-          { r: "8", vi: "Tám Kiếm", m: 43, e: "Những suy nghĩ lo âu tự thân đang vô tình khiến bạn cảm thấy bế tắc hơn thực tế bên ngoài.", d: "Thử tháo bỏ góc nhìn bi quan, bạn sẽ nhận ra mình luôn có quyền lựa chọn bước ra khỏi lo lắng." },
-          { r: "9", vi: "Chín Kiếm", m: 41, e: "Tâm trí bạn đang trằn trọc, lo nghĩ hơi nhiều về những điều chưa xảy ra khiến giấc ngủ hoặc tinh thần kém thư thái.", d: "Hít thở sâu và viết ra nỗi lo của bạn. Phần lớn áp lực chỉ nằm ở suy nghĩ chứ không phải thực tại." },
-          { r: "10", vi: "Mười Kiếm", m: 49, e: "Bạn vừa đi qua điểm chạm đáy của sự mệt mỏi tinh thần và đang sẵn sàng khép lại nỗi bận tâm cũ.", d: "Bóng tối đã ở phía sau, ánh bình minh đang ló dạng. Hãy nghỉ ngơi và đón nhận sự nhẹ nhõm mới." },
-          { r: "Page", vi: "Tiểu Đồng Kiếm", m: 74, e: "Đầu óc bạn đang tỉnh táo, ham quan sát và muốn tìm hiểu cặn kẽ thông tin xung quanh.", d: "Sự nhanh nhạy giúp bạn nắm bắt vấn đề tốt, hãy giữ lời nói nhẹ nhàng và tinh tế." },
-          { r: "Knight", vi: "Kỵ Sĩ Kiếm", m: 71, e: "Suy nghĩ của bạn đang hướng tới mục tiêu rất nhanh, muốn giải quyết dứt điểm điều đang vướng mắc.", d: "Hành động dứt khoát mang lại hiệu quả, nhưng hãy dành vài giây lắng nghe trước khi phản hồi." },
-          { r: "Queen", vi: "Nữ Hoàng Kiếm", m: 77, e: "Bạn đang giữ cái đầu lạnh sáng suốt, phân định rạch ròi cảm xúc và lý trí để bảo vệ sự bình yên.", d: "Sự thẳng thắn đi kèm lòng bao dung sẽ giúp bạn xử lý công việc rõ ràng mà không gây tổn thương." },
-          { r: "King", vi: "Vua Kiếm", m: 78, e: "Tâm trí bạn đề cao sự công minh, logic và muốn thiết lập lại trật tự rõ ràng trong suy nghĩ.", d: "Tư duy mạch lạc và khách quan là điểm mạnh giúp bạn đưa ra quyết định đúng đắn hôm nay." }
-        ]
-      },
-      pentacles: {
-        nameVi: "Tiền", nameEn: "Pentacles", symbol: "🌿",
-        ranks: [
-          { r: "Ace", vi: "Át Tiền", m: 90, e: "Bạn đang mong muốn một nền tảng thực tế vững vàng, một cơ hội ổn định để gieo mầm cho tương lai.", d: "Một hạt giống cơ hội thực tế đang nảy mầm. Hãy chăm chỉ vun đắp từ những việc nhỏ nhất." },
-          { r: "2", vi: "Hai Tiền", m: 73, e: "Bạn đang cố gắng xoay xở, cân bằng giữa nhiều đầu việc hoặc nhịp sống bận rộn hằng ngày.", d: "Sự linh hoạt và vui vẻ giúp bạn giữ thăng bằng tốt. Đừng quên dành thời gian chăm sóc cơ thể." },
-          { r: "3", vi: "Ba Tiền", m: 84, e: "Bạn mong muốn sự hợp tác ăn ý, cùng chung tay xây dựng một giá trị bền vững với người khác.", d: "Làm việc nhóm hoặc lắng nghe góp ý chuyên môn sẽ giúp công việc hôm nay tiến triển rất tốt." },
-          { r: "4", vi: "Bốn Tiền", m: 65, e: "Bạn đang có xu hướng giữ chặt sự an toàn hiện có, hơi e ngại sự thay đổi vì muốn bảo toàn nguồn lực.", d: "Giữ sự ổn định là tốt, nhưng hãy mở lòng sẻ chia vừa đủ để dòng chảy năng lượng được lưu thông." },
-          { r: "5", vi: "Năm Tiền", m: 48, e: "Bạn đang có chút lo âu về tài chính, sức khỏe hoặc cảm giác thiếu sự nâng đỡ từ xung quanh.", d: "Đừng ngần ngại mở lời tìm sự hỗ trợ khi cần. Sự ấm áp luôn hiện diện khi bạn cho phép mình kết nối." },
-          { r: "6", vi: "Sáu Tiền", m: 86, e: "Tâm thế của bạn đang hướng về sự công bằng, sẻ chia và cho – nhận hài hòa trong cuộc sống.", d: "Sự hào phóng và tử tế của bạn hôm nay sẽ tạo nên vòng tuần hoàn may mắn quay trở lại." },
-          { r: "7", vi: "Bảy Tiền", m: 75, e: "Bạn đang kiên nhẫn đánh giá lại quá trình đã đầu tư và chờ đợi kết quả chín muồi theo thời gian.", d: "Mọi thứ đang lớn lên âm thầm. Hãy kiên trì chăm sóc và điều chỉnh nhẹ nhàng thay vì nóng vội." },
-          { r: "8", vi: "Tám Tiền", m: 82, e: "Bạn đang tập trung tỉ mỉ vào từng chi tiết công việc, mong muốn hoàn thiện kỹ năng của bản thân.", d: "Sự chăm chỉ và tận tâm với từng việc nhỏ hôm nay sẽ xây nên nền tảng vững chắc cho bạn." },
-          { r: "9", vi: "Chín Tiền", m: 89, e: "Bạn đang tận hưởng cảm giác tự chủ, bình yên và trân trọng những giá trị tự tay mình gây dựng.", d: "Hãy tự thưởng cho bản thân một khoảnh khắc thư thái, tận hưởng sự đủ đầy giản dị hôm nay." },
-          { r: "10", vi: "Mười Tiền", m: 91, e: "Bạn đang hướng tới sự bền vững lâu dài, bình an cho gia đình và nền tảng vững chắc mai sau.", d: "Năng lượng ổn định và sung túc bao phủ. Những giá trị bền vững đang được củng cố vững vàng." },
-          { r: "Page", vi: "Tiểu Đồng Tiền", m: 83, e: "Bạn đang giữ thái độ thực tế, ham học hỏi và muốn bắt đầu từng bước chắc chắn.", d: "Một tin tức tốt liên quan đến công việc hoặc học tập có thể xuất hiện. Hãy đón nhận bằng sự chỉn chu." },
-          { r: "Knight", vi: "Kỵ Sĩ Tiền", m: 80, e: "Bạn đang kiên trì, chậm rãi nhưng chắc chắn tiến từng bước về phía mục tiêu thực tế của mình.", d: "Sự bền bỉ và đáng tin cậy chính là chìa khóa giúp bạn hoàn thành trọn vẹn kế hoạch hôm nay." },
-          { r: "Queen", vi: "Nữ Hoàng Tiền", m: 88, e: "Bạn đang quan tâm đến sự chăm sóc sức khỏe, không gian sống ấm cúng và sự bình an thực tế.", d: "Chăm chút cho bản thân và môi trường xung quanh sẽ mang lại nguồn năng lượng chữa lành dồi dào." },
-          { r: "King", vi: "Vua Tiền", m: 87, e: "Bạn đang giữ tâm thế điềm đạm, vững vàng và có khả năng quản lý tốt các nguồn lực hiện tại.", d: "Sự thực tế, điềm tĩnh và trách nhiệm giúp bạn giải quyết mọi việc êm thấm và hiệu quả." }
-        ]
-      }
-    };
+      /* =====================================================================
+         3. BỘ BÀI TAROT 78 LÁ CHUẨN TIẾNG VIỆT (2 TẦNG DIỄN GIẢI)
+         ===================================================================== */
+      const MAJOR_ARCANA = [
+        { name: "The Fool (Kẻ Khờ)", icon: "🃏", aspect: "Khởi đầu & Tự do", upNow: "Tâm trí bạn đang khao khát sự tự do, muốn bước ra khỏi khuôn khổ cũ nhưng vẫn còn chút bỡ ngỡ trước ngã rẽ mới.", revNow: "Bạn đang do dự hoặc lo ngại rủi ro nên chưa dám đưa ra quyết định dứt khoát cho điều mình ấp ủ.", upDay: "Hãy giữ tâm thế cởi mở và sẵn sàng đón nhận một cơ hội bất ngờ đến trong ngày.", revDay: "Cẩn trọng trước những quyết định vội vàng; hôm nay nên quan sát kỹ trước khi hành động." },
+        { name: "The Magician (Nhà Ảo Thuật)", icon: "🪄", aspect: "Ý chí & Nguồn lực", upNow: "Bạn đang có sự tập trung cao độ và cảm nhận rõ mình đủ khả năng xoay xở vấn đề hiện tại.", revNow: "Bạn có nhiều ý tưởng nhưng đang bị phân tán năng lượng hoặc thiếu tự tin vào nguồn lực sẵn có.", upDay: "Ngày thuận lợi để chủ động khởi xướng công việc, giao tiếp thuyết phục và biến ý tưởng thành hành động.", revDay: "Tránh ôm đồm quá nhiều việc cùng lúc; hãy tập trung hoàn thành một mục tiêu cốt lõi." },
+        { name: "The High Priestess (Nữ Tư Tế)", icon: "🌙", aspect: "Trực giác & Nội tâm", upNow: "Bạn đang có xu hướng thu mình lại để lắng nghe tiếng nói bên trong và suy ngẫm sâu sắc.", revNow: "Cảm xúc bên trong đang có chút xáo trộn khiến bạn khó nghe rõ trực giác của chính mình.", upDay: "Hãy tin vào cảm nhận đầu tiên của bạn và giữ sự điềm tĩnh trước mọi thông tin trong ngày.", revDay: "Đừng vội tin vào những lời đồn đoán chưa kiểm chứng; hãy dành thời gian tĩnh lặng cho bản thân." },
+        { name: "The Empress (Nữ Hoàng)", icon: "👑", aspect: "Cảm xúc & Nuôi dưỡng", upNow: "Tâm hồn bạn đang hướng về sự bình yên, quan tâm đến gia đình, cái đẹp hoặc sự chăm sóc bản thân.", revNow: "Bạn đang hơi quá tải vì lo nghĩ cho người khác mà quên mất việc vỗ về cảm xúc của chính mình.", upDay: "Một ngày ấm áp, thuận lợi cho sự sáng tạo, kết nối tình cảm và tận hưởng những niềm vui giản dị.", revDay: "Hãy đặt ranh giới lành mạnh để tránh kiệt sức vì chiều lòng xung quanh." },
+        { name: "The Emperor (Hoàng Đế)", icon: "🏛️", aspect: "Trách nhiệm & Áp lực", upNow: "Bạn đang đặt lên vai mình nhiều trách nhiệm và muốn mọi thứ vận hành theo trật tự rõ ràng.", revNow: "Áp lực kiểm soát hoặc sự cứng nhắc từ môi trường xung quanh đang khiến bạn cảm thấy ngột ngạt.", upDay: "Sự kỷ luật, rõ ràng và quyết đoán sẽ giúp bạn giải quyết gọn gàng các đầu việc quan trọng.", revDay: "Hãy mềm mỏng hơn trong cách trao đổi; nhượng bộ đúng lúc sẽ giúp mọi việc trôi chảy hơn." },
+        { name: "The Hierophant (Giáo Hoàng)", icon: "📜", aspect: "Niềm tin & Lời khuyên", upNow: "Bạn đang tìm kiếm một định hướng chuẩn mực hoặc cân nhắc lời khuyên từ người có kinh nghiệm.", revNow: "Bên trong bạn đang có sự phản kháng nhẹ với những quy tắc cũ kỹ không còn phù hợp.", upDay: "Học hỏi từ người đi trước hoặc tuân thủ quy trình chuẩn sẽ mang lại sự an tâm trong hôm nay.", revDay: "Bạn có thể thử một cách tiếp cận linh hoạt hơn thay vì rập khuôn theo lối mòn." },
+        { name: "The Lovers (Tình Nhân)", icon: "💞", aspect: "Kết nối & Lựa chọn", upNow: "Tâm trí bạn đang hướng về một mối quan hệ quan trọng hoặc đứng trước một lựa chọn cần sự đồng thuận từ trái tim.", revNow: "Bạn đang có chút băn khoăn, thiếu hòa hợp hoặc phân vân giữa lý trí và cảm xúc.", upDay: "Ngày đẹp để gắn kết, trò chuyện chân thành và đưa ra lựa chọn phù hợp với giá trị sống của bạn.", revDay: "Hãy lắng nghe kỹ nhu cầu thật của bản thân trước khi hứa hẹn hay thỏa hiệp." },
+        { name: "The Chariot (Cỗ Xe)", icon: "🐎", aspect: "Quyết tâm & Tiến bước", upNow: "Bạn đang mang tinh thần quyết liệt, muốn vượt qua trở ngại để tiến thẳng tới mục tiêu đã định.", revNow: "Bạn cảm thấy hơi mất phương hướng hoặc dồn sức quá nhiều khiến tinh thần căng thẳng.", upDay: "Giữ vững tay lái và sự tập trung sẽ giúp bạn tạo ra bước tiến rõ rệt trong công việc hôm nay.", revDay: "Nếu thấy mọi thứ chững lại, hãy tạm dừng để điều chỉnh nhịp độ thay vì cố ép bản thân." },
+        { name: "Strength (Sức Mạnh)", icon: "🦁", aspect: "Bản lĩnh & Kiên nhẫn", upNow: "Dù có thử thách, bên trong bạn vẫn giữ được sự điềm tĩnh và lòng bao dung đáng quý.", revNow: "Bạn đang tự nghi ngờ bản thân hoặc cảm thấy hơi mệt mỏi khi phải gồng mình chịu đựng.", upDay: "Sự nhẹ nhàng, kiên nhẫn và thấu hiểu sẽ hóa giải mọi căng thẳng trong ngày hôm nay.", revDay: "Cho phép bản thân nghỉ ngơi một chút; bạn không cần phải mạnh mẽ suốt 24 giờ." },
+        { name: "The Hermit (Ẩn Sĩ)", icon: "🕯️", aspect: "Suy tư & Khoảng lặng", upNow: "Bạn đang cần một khoảng không gian riêng để sắp xếp lại suy nghĩ và tìm câu trả lời cho riêng mình.", revNow: "Cảm giác cô đơn hoặc tách biệt đang khiến bạn hơi chùng xuống.", upDay: "Dành thời gian chiêm nghiệm, đọc sách hoặc làm việc độc lập sẽ mang lại nhiều sáng suốt.", revDay: "Đừng ngần ngại mở lòng trò chuyện với một người bạn tin cậy nếu thấy lòng nặng trĩu." },
+        { name: "Wheel of Fortune (Bánh Xe Số Phận)", icon: "🎡", aspect: "Chuyển biến & Kỳ vọng", upNow: "Bạn đang cảm nhận một sự thay đổi sắp đến và mong chờ vận hội mới mở ra.", revNow: "Những biến động ngoài dự kiến gần đây khiến bạn có chút bất an và khó nắm bắt.", upDay: "Hãy linh hoạt đón nhận những chuyển biến bất ngờ; một cơ hội tốt có thể đến từ hướng không ngờ tới.", revDay: "Giữ tâm thế bình thản trước những thay đổi nhỏ; mọi chu kỳ rồi sẽ ổn định trở lại." },
+        { name: "Justice (Công Lý)", icon: "⚖️", aspect: "Cân bằng & Minh bạch", upNow: "Bạn đang cân đo đong đếm thiệt hơn và mong muốn sự công bằng, rõ ràng trong mọi việc.", revNow: "Bạn cảm thấy có điều gì đó chưa thật sự công tâm hoặc đang tự trách mình quá khắt khe.", upDay: "Hôm nay thích hợp để xử lý giấy tờ, thỏa thuận và đưa ra quyết định dựa trên sự khách quan.", revDay: "Tránh phán xét vội vàng; hãy nhìn nhận vấn đề từ nhiều góc độ trước khi kết luận." },
+        { name: "The Hanged Man (Người Treo Ngược)", icon: "⏳", aspect: "Chờ đợi & Góc nhìn mới", upNow: "Bạn đang ở trạng thái chững lại, chờ đợi một tín hiệu rõ ràng hơn trước khi bước tiếp.", revNow: "Sự trì hoãn kéo dài đang làm bạn sốt ruột và muốn thoát khỏi cảm giác bế tắc.", upDay: "Hãy thử nhìn vấn đề theo một góc độ hoàn toàn khác; sự chậm lại hôm nay giúp bạn tránh sai sót.", revDay: "Đừng cố thúc ép những việc chưa chín muồi; buông bỏ bớt kỳ vọng sẽ giúp lòng nhẹ hơn." },
+        { name: "Death (Sự Chuyển Hóa)", icon: "🦋", aspect: "Khép lại & Tái sinh", upNow: "Trong lòng bạn đã sẵn sàng khép lại một thói quen, suy nghĩ hoặc giai đoạn cũ để nhẹ lòng hơn.", revNow: "Bạn vẫn còn luyến tiếc điều cũ nên chưa hoàn toàn mở lòng đón nhận sự đổi mới.", upDay: "Một ngày phù hợp để dọn dẹp, buông bỏ những vướng bận cũ và mở ra không gian mới mẻ.", revDay: "Thay đổi diễn ra từ từ; hãy kiên nhẫn với quá trình thích nghi của chính mình." },
+        { name: "Temperance (Tiết Chế)", icon: "🏺", aspect: "Hài hòa & Chữa lành", upNow: "Bạn đang tìm kiếm sự cân bằng giữa công việc và cảm xúc, mong mọi thứ diễn ra êm đềm.", revNow: "Nhịp sinh hoạt hoặc cảm xúc của bạn đang hơi lệch nhịp, cần được điều chỉnh lại.", upDay: "Sự dung hòa, kiên nhẫn và phối hợp nhịp nhàng với mọi người sẽ giúp ngày hôm nay rất suôn sẻ.", revDay: "Chú ý cân bằng lại thời gian nghỉ ngơi và làm việc để giữ năng lượng ổn định." },
+        { name: "The Devil (Bóng Tối Nội Tâm)", icon: "⛓️", aspect: "Ràng buộc & Lo âu", upNow: "Một nỗi lo âu, thói quen hoặc áp lực vô hình đang khiến tâm trí bạn bị cuốn theo.", revNow: "Bạn đang dần nhận ra điều gì khiến mình mệt mỏi và bắt đầu muốn thoát khỏi sự ràng buộc đó.", upDay: "Hãy tỉnh táo nhận diện những cám dỗ hoặc nỗi sợ không có thật để giữ quyền chủ động.", revDay: "Tin vui là bạn đang từng bước gỡ bỏ được áp lực tâm lý đè nặng bấy lâu." },
+        { name: "The Tower (Tòa Tháp)", icon: "⚡", aspect: "Đột biến & Giải phóng", upNow: "Bên trong bạn đang có sự dồn nén căng thẳng hoặc vừa trải qua một nhận thức bất ngờ làm thay đổi suy nghĩ.", revNow: "Bạn đang cố níu giữ sự ổn định bề ngoài dù bên trong cảm thấy cần một sự thay đổi triệt để.", upDay: "Nếu có kế hoạch thay đổi đột xuất, hãy bình tĩnh thích nghi; đó là bước dọn đường cho điều vững chắc hơn.", revDay: "Hãy chủ động điều chỉnh những điểm yếu nhỏ ngay từ sớm để tránh xáo trộn lớn." },
+        { name: "The Star (Ngôi Sao)", icon: "⭐", aspect: "Hy vọng & Bình an", upNow: "Dù vừa qua có mệt mỏi, trong lòng bạn vẫn le lói niềm hy vọng và sự tin tưởng vào ngày mai.", revNow: "Bạn đang hơi thiếu niềm tin hoặc cảm thấy năng lượng tinh thần bị hụt hơi đôi chút.", upDay: "Một ngày tràn đầy sự chữa lành, cảm hứng nhẹ nhàng và những tín hiệu tích cực cho tương lai.", revDay: "Hãy chăm sóc tinh thần bằng những điều nhỏ bé làm bạn vui; ánh sáng vẫn đang ở phía trước." },
+        { name: "The Moon (Mặt Trăng)", icon: "🌕", aspect: "Mơ hồ & Cảm xúc sâu", upNow: "Tâm trí bạn đang có nhiều suy tư mông lung, dễ nhạy cảm hoặc lo lắng về những điều chưa rõ ràng.", revNow: "Những hiểu lầm hoặc nỗi bất an mơ hồ đang dần tan biến, giúp bạn nhìn mọi thứ sáng tỏ hơn.", upDay: "Hãy lắng nghe cảm xúc nhưng đừng để trí tưởng tượng dẫn dắt quá xa; cứ đi từng bước chắc chắn.", revDay: "Sự thật và câu trả lời bạn chờ đợi sẽ dần sáng rõ trong ngày hôm nay." },
+        { name: "The Sun (Mặt Trời)", icon: "☀️", aspect: "Niềm vui & Rạng rỡ", upNow: "Năng lượng của bạn đang hướng về sự lạc quan, ấm áp và mong muốn chia sẻ niềm vui với xung quanh.", revNow: "Bạn vẫn giữ được sự tích cực nhưng đôi lúc cảm thấy hơi mệt hoặc chưa thể hiện hết sự rạng rỡ của mình.", upDay: "Một ngày rực rỡ, thuận lợi cho giao tiếp, hợp tác và đón nhận những tin vui rõ ràng.", revDay: "Giữ tinh thần lạc quan và trân trọng từng thành quả nhỏ bạn đạt được hôm nay." },
+        { name: "Judgement (Phán Xét)", icon: "📯", aspect: "Thức tỉnh & Đánh giá", upNow: "Bạn đang nhìn lại chặng đường đã qua và đứng trước một quyết định quan trọng mang tính bước ngoặt.", revNow: "Bạn đang tự đánh giá bản thân quá khắt khe hoặc còn chần chừ trước tiếng gọi thay đổi.", upDay: "Hôm nay là lúc thích hợp để tổng kết, tha thứ cho quá khứ và đưa ra quyết định sáng suốt.", revDay: "Đừng để những sai sót cũ làm bạn chùn bước; hãy cho mình cơ hội làm mới." },
+        { name: "The World (Thế Giới)", icon: "🌍", aspect: "Trọn vẹn & Hoàn thành", upNow: "Bạn đang mong muốn khép lại trọn vẹn một mục tiêu và tận hưởng cảm giác hài lòng, đủ đầy.", revNow: "Bạn đang ở rất gần đích đến nhưng vẫn còn một vài chi tiết nhỏ cần hoàn thiện nốt.", upDay: "Một ngày viên mãn, thuận lợi để hoàn tất công việc và kết nối hài hòa với thế giới xung quanh.", revDay: "Kiên nhẫn hoàn thành từng bước cuối cùng, kết quả trọn vẹn đang chờ bạn." }
+      ];
 
-    // Ghép đủ 78 lá chuẩn Rider-Waite
-    const FULL_TAROT_DECK = (() => {
-      const deck = [...MAJOR_ARCANA];
-      let nextId = 22;
-      for (const [suitKey, suitObj] of Object.entries(SUIT_META)) {
-        for (const item of suitObj.ranks) {
+      const SUITS = [
+        { key: "Wands", vi: "Gậy", icon: "🔥", themeNow: "Nhiệt huyết & Hành động", themeDay: "Động lực & Công việc" },
+        { key: "Cups", vi: "Cốc", icon: "💧", themeNow: "Cảm xúc & Tình cảm", themeDay: "Kết nối & Tâm hồn" },
+        { key: "Swords", vi: "Kiếm", icon: "🌬️", themeNow: "Suy nghĩ & Áp lực", themeDay: "Trí tuệ & Giao tiếp" },
+        { key: "Pentacles", vi: "Tiền", icon: "🌿", themeNow: "Thực tế & Tài chính", themeDay: "Công việc & Giá trị" }
+      ];
+
+      const RANKS = [
+        { r: "Ace", vi: "Át", upN: "Một hạt giống ý tưởng hoặc mong muốn mới mẻ đang nhen nhóm rõ rệt trong lòng bạn.", revN: "Bạn đang ấp ủ một dự định mới nhưng cảm thấy chưa đủ thời cơ để bắt đầu.", upD: "Cơ hội mới mở ra đầy hứa hẹn; hãy mạnh dạn nắm bắt tín hiệu tích cực trong ngày.", revD: "Nên chuẩn bị kỹ lưỡng nền tảng trước khi triển khai kế hoạch mới." },
+        { r: "Two", vi: "2", upN: "Bạn đang cân nhắc giữa hai hướng đi và tìm kiếm sự phối hợp hài hòa.", revN: "Sự phân vân giữa các lựa chọn đang khiến tâm trí bạn hơi lưỡng lự.", upD: "Hợp tác, trao đổi thẳng thắn và giữ thế cân bằng sẽ mang lại kết quả tốt.", revD: "Tránh ôm đồm hai việc cùng lúc; hãy ưu tiên điều quan trọng nhất." },
+        { r: "Three", vi: "3", upN: "Bạn đang hướng tầm nhìn ra xa, kỳ vọng vào sự mở rộng và những bước tiến tiếp theo.", revN: "Một vài kế hoạch tiến triển chậm hơn kỳ vọng khiến bạn hơi sốt ruột.", upD: "Làm việc nhóm, chia sẻ ý tưởng và mở rộng kết nối sẽ đem lại tin vui.", revD: "Kiên nhẫn rà soát lại tiến độ chung và lắng nghe góp ý từ xung quanh." },
+        { r: "Four", vi: "4", upN: "Bạn đang khao khát sự ổn định, an toàn và một khoảng nghỉ để củng cố tinh thần.", revN: "Cảm giác tẻ nhạt hoặc quá an toàn đang thúc giục bạn tìm kiếm làn gió mới.", upD: "Một ngày bình ổn, thích hợp để củng cố nền tảng và tận hưởng không gian thân quen.", revD: "Hãy linh hoạt mở lòng đón nhận sự thay đổi nhỏ thay vì khép kín." },
+        { r: "Five", vi: "5", upN: "Bên trong bạn đang có chút cọ xát, lo âu hoặc áp lực cạnh tranh cần được giải tỏa.", revN: "Những căng thẳng gần đây đang dần hạ nhiệt, bạn bắt đầu tìm thấy lối thoát nhẹ nhàng hơn.", upD: "Giữ bình tĩnh trước những bất đồng nhỏ; coi thử thách là cơ hội rèn luyện sự linh hoạt.", revD: "Hôm nay thuận lợi để hòa giải, buông bỏ căng thẳng và tìm lại sự đồng thuận." },
+        { r: "Six", vi: "6", upN: "Bạn đang mong muốn sự ghi nhận, sẻ chia và những tín hiệu hài hòa từ mọi người.", revN: "Bạn đang tự hỏi liệu nỗ lực của mình đã được nhìn nhận xứng đáng hay chưa.", upD: "Một ngày thuận lợi để cho đi và nhận lại sự hỗ trợ ấm áp từ những người xung quanh.", revD: "Hãy làm việc bằng niềm vui tự thân thay vì đặt nặng sự kỳ vọng từ bên ngoài." },
+        { r: "Seven", vi: "7", upN: "Bạn đang kiên trì bảo vệ quan điểm của mình và cân nhắc chiến lược lâu dài.", revN: "Bạn cảm thấy hơi mệt mỏi vì phải xoay xở nhiều thứ cùng lúc.", upD: "Giữ vững lập trường và sự tỉnh táo sẽ giúp bạn vượt qua những thử thách nhỏ trong ngày.", revD: "Đừng ngại điều chỉnh chiến thuật hoặc nhờ sự trợ giúp khi cần thiết." },
+        { r: "Eight", vi: "8", upN: "Tâm trí bạn đang vận động nhanh, muốn giải quyết dứt điểm công việc để tiến lên.", revN: "Bạn đang cảm thấy hơi vướng bận hoặc chưa thoát khỏi một suy nghĩ lặp đi lặp lại.", upD: "Mọi việc diễn ra nhanh chóng và thông suốt; hãy tận dụng nhịp độ tốt để hoàn thành mục tiêu.", revD: "Đi chậm lại một chút để kiểm tra kỹ chi tiết, tránh vội vàng gây sai sót." },
+        { r: "Nine", vi: "9", upN: "Bạn đang ở trạng thái đề cao sự vững vàng cá nhân, vừa tự hào vừa có chút thận trọng.", revN: "Những lo nghĩ tích tụ khiến bạn hơi căng thẳng; bạn cần được thả lỏng tâm trí.", upD: "Sự bền bỉ và kinh nghiệm giúp bạn đứng vững và hoàn thành tốt nhiệm vụ hôm nay.", revD: "Hãy chia sẻ bớt gánh nặng và cho phép bản thân được nghỉ ngơi đúng nghĩa." },
+        { r: "Ten", vi: "10", upN: "Bạn đang gánh vác nhiều trách nhiệm hoặc đứng ở chặng cuối của một chu kỳ quan trọng.", revN: "Bạn đang học cách buông bớt những áp lực không thuộc về trách nhiệm của mình.", upD: "Thành quả của sự kiên trì đang dần hiện rõ; hãy sắp xếp mọi thứ gọn gàng để đón chặng mới.", revD: "Hãy phân chia công việc hợp lý, đừng ôm hết mọi thứ vào một mình trong hôm nay." },
+        { r: "Page", vi: "Tiểu Đồng", upN: "Bạn đang có sự tò mò, háo hức khám phá một điều mới mẻ hoặc chờ đợi một tin nhắn.", revN: "Bạn hơi băn khoăn vì thiếu thông tin rõ ràng cho điều mình đang quan tâm.", upD: "Một thông điệp mới, lời mời hoặc ý tưởng thú vị sẽ làm ngày hôm nay thêm sinh động.", revD: "Kiểm tra kỹ thông tin trước khi phản hồi; giữ tinh thần ham học hỏi." },
+        { r: "Knight", vi: "Hiệp Sĩ", upN: "Bên trong bạn đang có nguồn năng lượng thôi thúc hành động và theo đuổi mục tiêu đến cùng.", revN: "Bạn muốn tiến nhanh nhưng lại cảm thấy bị kìm chân hoặc dễ nóng vội.", upD: "Sự nhiệt tình và chủ động sẽ giúp bạn tạo ấn tượng tốt và đẩy nhanh tiến độ công việc.", revD: "Giữ sự điềm đạm, tránh hành động theo cảm xúc nhất thời trong ngày." },
+        { r: "Queen", vi: "Nữ Hoàng", upN: "Bạn đang giữ được sự tinh tế, thấu cảm và làm chủ tốt thế giới nội tâm của mình.", revN: "Bạn đang hơi nhạy cảm hoặc dễ bị ảnh hưởng bởi tâm trạng của người xung quanh.", upD: "Sự khéo léo, chân thành và thấu hiểu sẽ giúp bạn kết nối tuyệt vời với mọi người hôm nay.", revD: "Quay về chăm sóc cảm xúc cá nhân và giữ sự cân bằng nội tâm." },
+        { r: "King", vi: "Nhà Vua", upN: "Bạn đang hướng tới sự chín chắn, tầm nhìn bao quát và khả năng làm chủ tình huống.", revN: "Bạn đang chịu áp lực phải giữ vững vai trò dẫn dắt hoặc quyết định mọi thứ.", upD: "Sự điềm tĩnh, bản lĩnh và tầm nhìn dài hạn sẽ giúp bạn xử lý xuất sắc mọi việc trong ngày.", revD: "Lắng nghe ý kiến đa chiều và giữ sự mềm dẻo khi điều hành công việc." }
+      ];
+
+      function buildFullDeck78() {
+        const deck = [];
+        MAJOR_ARCANA.forEach((m, idx) => {
           deck.push({
-            id: nextId++,
-            num: item.r,
-            nameVi: item.vi,
-            nameEn: `${item.r} of ${suitObj.nameEn}`,
-            suit: suitKey,
-            symbol: suitObj.symbol,
-            baseMatch: item.m,
-            energy: item.e,
-            daily: item.d
+            id: `M_${idx}`,
+            name: m.name,
+            icon: m.icon,
+            aspect: m.aspect,
+            upNow: m.upNow,
+            revNow: m.revNow,
+            upDay: m.upDay,
+            revDay: m.revDay
           });
+        });
+
+        SUITS.forEach(s => {
+          RANKS.forEach(rk => {
+            deck.push({
+              id: `${s.key}_${rk.r}`,
+              name: `${rk.vi} ${s.vi} (${rk.r} of ${s.key})`,
+              icon: s.icon,
+              aspect: s.themeNow,
+              upNow: rk.upN,
+              revNow: rk.revN,
+              upDay: rk.upD,
+              revDay: rk.revD
+            });
+          });
+        });
+        return deck;
+      }
+
+      const FULL_DECK = buildFullDeck78();
+
+      /* =====================================================================
+         4. QUẢN LÝ TRẠNG THÁI NGÀY & ĐỒNG BỘ 100% DỮ LIỆU 3 LÁ + 6 LÁ
+         ===================================================================== */
+      const STORAGE_KEY_TODAY = "tarot_everyday_current_v2";
+      const STORAGE_KEY_HISTORY = "tarot_everyday_history_v2";
+
+      function getTodayKey() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function formatDisplayDate(dateStr) {
+        const parts = dateStr.split("-");
+        if (parts.length !== 3) return dateStr;
+        return `Ngày ${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      document.getElementById("todayLabel").textContent = `${formatDisplayDate(getTodayKey())} · 9 Lá Năng Lượng`;
+
+      function drawNineCards() {
+        const pool = FULL_DECK.map((_, idx) => idx);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
         }
+        return pool.slice(0, 9).map(deckIdx => ({
+          deckIdx,
+          isReversed: Math.random() < 0.35
+        }));
       }
-      return deck;
-    })();
 
-    // 6 vị trí ý nghĩa cho Bước 2
-    const SIX_POSITIONS = [
-      { pos: 1, title: "Tổng quan năng lượng ngày", icon: "✦" },
-      { pos: 2, title: "Công việc & Định hướng", icon: "◈" },
-      { pos: 3, title: "Tài chính & Giá trị", icon: "❖" },
-      { pos: 4, title: "Tình cảm & Kết nối", icon: "♡" },
-      { pos: 5, title: "Lời khuyên hành động", icon: "✧" },
-      { pos: 6, title: "Thông điệp vũ trụ lưu tâm", icon: "☽" }
-    ];
+      let state = null;
 
-    /* =========================================================================
-       4. TẠO NGHỆ THUẬT SVG HUYỀN BÍ CHO TỪNG LÁ BÀI
-       ========================================================================= */
-    function renderCardArtworkSVG(card) {
-      const symbolMap = {
-        major: `<circle cx="32" cy="32" r="16" stroke="#f5d061" stroke-width="1.3" fill="none"/>
-                <polygon points="32,12 37,27 52,32 37,37 32,52 27,37 12,32 27,27" stroke="#fde68a" stroke-width="1.1" fill="rgba(212,175,55,0.12)"/>`,
-        wands: `<line x1="32" y1="12" x2="32" y2="52" stroke="#f5d061" stroke-width="2" stroke-linecap="round"/>
-                <path d="M24 22c4-5 12-5 16 0M22 34c5-5 15-5 20 0" stroke="#fde68a" stroke-width="1.2" fill="none"/>
-                <circle cx="32" cy="14" r="3" fill="#fde68a"/>`,
-        cups: `<path d="M20 18h24l-3 15a9 9 0 0 1-18 0l-3-15Z" stroke="#f5d061" stroke-width="1.5" fill="rgba(212,175,55,0.12)"/>
-               <line x1="32" y1="42" x2="32" y2="51" stroke="#f5d061" stroke-width="1.6"/>
-               <line x1="23" y1="51" x2="41" y2="51" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/>`,
-        swords: `<line x1="32" y1="11" x2="32" y2="47" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
-                 <line x1="22" y1="41" x2="42" y2="41" stroke="#f5d061" stroke-width="2" stroke-linecap="round"/>
-                 <circle cx="32" cy="51" r="2.5" fill="#f5d061"/>`,
-        pentacles: `<circle cx="32" cy="32" r="17" stroke="#f5d061" stroke-width="1.5" fill="rgba(212,175,55,0.1)"/>
-                    <polygon points="32,16 42,45 17,27 47,27 22,45" stroke="#fde68a" stroke-width="1.1" fill="none"/>`
-      };
-      const inner = symbolMap[card.suit] || symbolMap.major;
-      return `
-        <svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto drop-shadow-[0_0_8px_rgba(245,208,97,0.35)]">
-          ${inner}
-        </svg>
-      `;
-    }
-
-    /* =========================================================================
-       5. QUẢN LÝ TRẠNG THÁI & LƯU TRỮ LOCALSTORAGE THEO NGÀY
-       ========================================================================= */
-    const STORAGE_KEY_TODAY = 'tarot_everyday_current_v1';
-    const STORAGE_KEY_HISTORY = 'tarot_everyday_history_v1';
-
-    function getTodayKey() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function formatVietnameseDate(dateStr) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-      return `${weekdays[dt.getDay()]}, ngày ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
-    }
-
-    // Xáo trộn mảng chuẩn Fisher-Yates
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+      function createFreshTodayState() {
+        return {
+          date: getTodayKey(),
+          cards9: drawNineCards(),     // Mảng cố định 9 lá của ngày hôm nay (index 0..8)
+          step1Indices: [],            // Đúng 3 chỉ số (0..8) người dùng chọn hoặc app rút
+          step2Indices: [],            // Đúng 6 chỉ số (0..8) còn lại theo thứ tự lật
+          matchPercent: 0,
+          step1Done: false,
+          step2Done: false,
+          stoppedEarly: false
+        };
       }
-      return copy;
-    }
 
-    // State ứng dụng
-    let appState = {
-      dateKey: getTodayKey(),
-      nineCardIds: [],         // 9 lá bài úp của ngày hôm nay
-      mode: 'idle',            // 'idle' | 'manual_picking' | 'step1_revealed' | 'paused' | 'step2_unlocked'
-      selectedIndices: [],     // 3 vị trí (0..8) người dùng chọn/app rút cho Bước 1
-      energyPercent: 0,
-      energySummary: '',
-      sixIndices: [],          // 6 vị trí còn lại cho Bước 2
-      flippedSixMap: {},       // { 0: true, 1: true, ... }
-      synthesisText: ''
-    };
-
-    function createFreshDayState() {
-      const shuffled = shuffleArray(FULL_TAROT_DECK).slice(0, 9);
-      return {
-        dateKey: getTodayKey(),
-        nineCardIds: shuffled.map(c => c.id),
-        mode: 'idle',
-        selectedIndices: [],
-        energyPercent: 0,
-        energySummary: '',
-        sixIndices: [],
-        flippedSixMap: {},
-        synthesisText: ''
-      };
-    }
-
-    function loadState() {
-      const todayKey = getTodayKey();
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_TODAY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.dateKey === todayKey && Array.isArray(parsed.nineCardIds) && parsed.nineCardIds.length === 9) {
-            appState = parsed;
+      function loadOrInitState() {
+        const today = getTodayKey();
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_TODAY));
+          if (saved && saved.date === today && Array.isArray(saved.cards9) && saved.cards9.length === 9) {
+            state = saved;
             return;
           }
+        } catch (e) {}
+        state = createFreshTodayState();
+        saveTodayState();
+      }
+
+      function saveTodayState() {
+        try {
+          localStorage.setItem(STORAGE_KEY_TODAY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function saveToHistory() {
+        try {
+          const list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
+          const filtered = list.filter(item => item.date !== state.date);
+          filtered.unshift({
+            date: state.date,
+            cards9: state.cards9,
+            step1Indices: state.step1Indices.slice(),
+            step2Indices: state.step2Indices.slice(),
+            matchPercent: state.matchPercent,
+            step2Done: state.step2Done
+          });
+          localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(filtered.slice(0, 30)));
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+         5. XỬ LÝ CHỌN 3 LÁ ĐẦU, ĐO MỨC KHỚP NĂNG LƯỢNG & MỞ 6 LÁ SAU
+         ===================================================================== */
+      const STEP1_LABELS = [
+        "Lá 1 · Suy nghĩ & Tâm trí",
+        "Lá 2 · Mong muốn & Cảm xúc",
+        "Lá 3 · Áp lực & Lo lắng"
+      ];
+
+      const STEP2_POSITIONS = [
+        "Vị trí 1 · Năng lượng chủ đạo trong ngày",
+        "Vị trí 2 · Công việc & Hành động",
+        "Vị trí 3 · Cảm xúc & Các mối quan hệ",
+        "Vị trí 4 · Điều cần lưu tâm / Tránh vội vàng",
+        "Vị trí 5 · Cơ hội & Điểm sáng bất ngờ",
+        "Vị trí 6 · Lời khuyên tổng kết cuối ngày"
+      ];
+
+      function computeEnergyMatch(indices3) {
+        // Tính độ cộng hưởng năng lượng dựa trên chiều bài và sự hài hòa của 3 lá đầu
+        let base = 58;
+        let revCount = 0;
+        let majorCount = 0;
+        indices3.forEach(idx => {
+          const cObj = state.cards9[idx];
+          if (cObj.isReversed) revCount++;
+          if (cObj.deckIdx < 22) majorCount++;
+        });
+        base += majorCount * 8;
+        base -= revCount * 9;
+        const jitter = ((indices3[0] * 7 + indices3[1] * 13 + indices3[2] * 5) % 21) - 6;
+        return Math.max(32, Math.min(96, base + jitter));
+      }
+
+      function togglePickCard(slotIdx) {
+        if (state.step1Done) return;
+        const pos = state.step1Indices.indexOf(slotIdx);
+        if (pos >= 0) {
+          state.step1Indices.splice(pos, 1);
+          playChime(440, 0.25);
+        } else {
+          if (state.step1Indices.length >= 3) return;
+          state.step1Indices.push(slotIdx);
+          playChime(528 + state.step1Indices.length * 60, 0.35);
         }
-      } catch (e) {}
-      appState = createFreshDayState();
-      saveState();
-    }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY_TODAY, JSON.stringify(appState));
-        // Nếu đã hoàn thành Bước 1 trở đi, đồng bộ vào Lịch sử các ngày
-        if (['step1_revealed', 'paused', 'step2_unlocked'].includes(appState.mode)) {
-          saveToHistory(appState);
+        if (state.step1Indices.length === 3) {
+          finalizeStep1();
+        } else {
+          saveTodayState();
+          renderAll();
         }
-      } catch (e) {}
-    }
+      }
 
-    function saveToHistory(stateObj) {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
-        let list = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(list)) list = [];
+      function autoPickThree() {
+        if (state.step1Done) return;
+        const all = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        for (let i = all.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [all[i], all[j]] = [all[j], all[i]];
+        }
+        state.step1Indices = all.slice(0, 3);
+        playChime(660, 0.5);
+        finalizeStep1();
+      }
 
-        const entry = {
-          dateKey: stateObj.dateKey,
-          dateLabel: formatVietnameseDate(stateObj.dateKey),
-          mode: stateObj.mode,
-          energyPercent: stateObj.energyPercent,
-          energySummary: stateObj.energySummary,
-          threeCardIds: stateObj.selectedIndices.map(idx => stateObj.nineCardIds[idx]),
-          sixCardIds: stateObj.sixIndices.map(idx => stateObj.nineCardIds[idx]),
-          synthesisText: stateObj.synthesisText
+      function finalizeStep1() {
+        state.step1Done = true;
+        state.matchPercent = computeEnergyMatch(state.step1Indices);
+        // Khóa cố định thứ tự 6 lá còn lại ngay tại thời điểm hoàn tất Bước 1
+        state.step2Indices = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(
+          idx => !state.step1Indices.includes(idx)
+        );
+        saveTodayState();
+        saveToHistory();
+        renderAll();
+      }
+
+      function unlockStep2() {
+        if (!state.step1Done) return;
+        // Bảo đảm step2Indices luôn là đúng 6 lá còn lại
+        if (!state.step2Indices || state.step2Indices.length !== 6) {
+          state.step2Indices = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(
+            idx => !state.step1Indices.includes(idx)
+          );
+        }
+        state.step2Done = true;
+        state.stoppedEarly = false;
+        playChime(784, 0.65);
+        saveTodayState();
+        saveToHistory();
+        renderAll();
+        document.getElementById("step2Panel").scrollIntoView({ behavior: "smooth" });
+      }
+
+      function stopAtStep1() {
+        state.stoppedEarly = true;
+        saveTodayState();
+        renderAll();
+      }
+
+      /* =====================================================================
+         6. RENDER GIAO DIỆN CHÍNH, KHUNG CHỤP ẢNH & LỊCH SỬ
+         ===================================================================== */
+      function getCardDetail(slotIdx) {
+        const entry = state.cards9[slotIdx];
+        const card = FULL_DECK[entry.deckIdx];
+        return {
+          slotIdx,
+          name: card.name,
+          icon: card.icon,
+          aspect: card.aspect,
+          isReversed: entry.isReversed,
+          orientLabel: entry.isReversed ? "Ngược" : "Xuôi",
+          nowText: entry.isReversed ? card.revNow : card.upNow,
+          dayText: entry.isReversed ? card.revDay : card.upDay
         };
-
-        const existingIdx = list.findIndex(item => item.dateKey === stateObj.dateKey);
-        if (existingIdx >= 0) {
-          list[existingIdx] = entry;
-        } else {
-          list.unshift(entry);
-        }
-        // Giữ tối đa 60 ngày lịch sử
-        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list.slice(0, 60)));
-      } catch (e) {}
-    }
-
-    function getCardById(id) {
-      return FULL_TAROT_DECK.find(c => c.id === id) || FULL_TAROT_DECK[0];
-    }
-
-    /* =========================================================================
-       6. THUẬT TOÁN ĐO MỨC KHỚP NĂNG LƯỢNG & TỔNG HỢP LỜI KHUYÊN
-       ========================================================================= */
-    function computeEnergyAlignment(threeCards) {
-      // Tính trung bình cộng hưởng từ 3 lá + biến thiên nhẹ tự nhiên theo tổ hợp
-      const avgBase = threeCards.reduce((sum, c) => sum + c.baseMatch, 0) / 3;
-      const spreadVariance = ((threeCards[0].id + threeCards[1].id * 3 + threeCards[2].id * 7) % 15) - 7;
-      let percent = Math.round(avgBase + spreadVariance);
-      percent = Math.max(28, Math.min(96, percent));
-
-      const names = threeCards.map(c => c.nameVi).join(', ');
-      let summary = '';
-      if (percent >= 75) {
-        summary = `Ba lá bài (${names}) phản ánh sự đồng điệu rất cao với tần số nội tâm của bạn lúc này. Suy nghĩ và cảm xúc hiện tại đang mở đường cho những thông điệp rõ ràng phía sau.`;
-      } else if (percent >= 50) {
-        summary = `Ba lá bài (${names}) chạm đúng những chuyển động tâm lý bạn đang trải qua hôm nay. Năng lượng đã đủ kết nối để khai mở trải bài 6 lá dành riêng cho bạn.`;
-      } else {
-        summary = `Ba lá bài (${names}) cho thấy tâm trí bạn đang có nhiều tầng cảm xúc đan xen hoặc cần thêm khoảng lặng để ổn định tần số trước khi tiếp nhận thông điệp sâu hơn.`;
       }
 
-      return { percent, summary };
-    }
+      function renderDeckGrid() {
+        const grid = document.getElementById("deckGrid");
+        grid.innerHTML = "";
 
-    function generateDailySynthesis(threeCards, sixCards) {
-      const c1 = sixCards[0]; // Tổng quan
-      const c5 = sixCards[4]; // Lời khuyên hành động
-      const c6 = sixCards[5]; // Thông điệp vũ trụ
-      return `Hôm nay mang sắc thái chủ đạo của lá ${c1.nameVi} (${c1.nameEn}), gợi mở một nhịp điệu cần sự lắng nghe tinh tế. Trong hành động thực tế, ${c5.nameVi} nhắn nhủ bạn hãy giữ sự điềm tĩnh và tập trung vào điều cốt lõi; đồng thời ghi nhớ thông điệp từ ${c6.nameVi}: mọi chuyển biến đều đang dẫn bạn về phía cân bằng và sáng suốt hơn.`;
-    }
+        for (let i = 0; i < 9; i++) {
+          const d = getCardDetail(i);
+          const idxInStep1 = state.step1Indices.indexOf(i);
+          const idxInStep2 = state.step2Indices.indexOf(i);
 
-    /* =========================================================================
-       7. ĐIỀU PHỐI GIAO DIỆN (RENDER UI)
-       ========================================================================= */
-    function showToast(msg) {
-      const box = document.getElementById('statusToast');
-      const txt = document.getElementById('statusToastText');
-      txt.textContent = msg;
-      box.classList.remove('hidden');
-    }
+          const isPickedStep1 = idxInStep1 >= 0;
+          const isRevealed = (state.step1Done && isPickedStep1) || state.step2Done;
 
-    function hideToast() {
-      document.getElementById('statusToast').classList.add('hidden');
-    }
+          const slot = document.createElement("div");
+          slot.className = "tarot-slot" + (isRevealed ? " flipped" : "") + (state.step1Done && !isRevealed ? " locked" : "");
 
-    function renderNineDeck() {
-      const grid = document.getElementById('nineDeckGrid');
-      const counterLabel = document.getElementById('deckCounterLabel');
-      const isRevealedPhase = ['step1_revealed', 'paused', 'step2_unlocked'].includes(appState.mode);
-
-      if (isRevealedPhase) {
-        document.getElementById('nineDeckSection').classList.add('hidden');
-        return;
-      }
-
-      document.getElementById('nineDeckSection').classList.remove('hidden');
-      const pickedCount = appState.selectedIndices.length;
-      counterLabel.textContent = appState.mode === 'manual_picking'
-        ? `Đã chọn ${pickedCount}/3 lá`
-        : '9 lá đang úp';
-
-      grid.innerHTML = appState.nineCardIds.map((cardId, idx) => {
-        const isPicked = appState.selectedIndices.includes(idx);
-        const card = getCardById(cardId);
-        return `
-          <div onclick="handleDeckCardClick(${idx})"
-               class="tarot-card-scene aspect-[2/3] ${appState.mode === 'manual_picking' ? 'selectable' : ''} ${isPicked ? 'flipped selected-pulse' : ''}">
-            <div class="tarot-card-inner">
-              <!-- Mặt úp -->
-              <div class="tarot-face tarot-back p-2">
-                <div class="w-full h-full rounded-lg border border-amber-400/35 flex flex-col items-center justify-center relative">
-                  <span class="text-[10px] text-amber-300/60 font-serif mb-1">✦</span>
-                  <svg class="w-8 h-8 sm:w-10 sm:h-10 text-amber-300/75" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2">
-                    <circle cx="24" cy="24" r="14"/>
-                    <circle cx="24" cy="24" r="6"/>
-                    <path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4"/>
-                  </svg>
-                  <span class="text-[10px] text-amber-300/60 font-serif mt-1">Lá ${idx + 1}</span>
-                </div>
-              </div>
-              <!-- Mặt ngửa khi vừa chọn -->
-              <div class="tarot-face tarot-front p-2 text-center">
-                <span class="text-[10px] font-serif text-amber-300/90">${card.num}</span>
-                ${renderCardArtworkSVG(card)}
-                <div>
-                  <p class="text-[11px] font-bold text-amber-200 leading-tight line-clamp-1">${card.nameVi}</p>
-                  <p class="text-[9px] text-purple-300/75 line-clamp-1">${card.nameEn}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderStep1Result() {
-      const section = document.getElementById('step1ResultSection');
-      const container = document.getElementById('energyCardsContainer');
-      const decisionBox = document.getElementById('energyDecisionBox');
-      const labels = ['Tâm trí & Suy nghĩ', 'Cảm xúc & Trông mong', 'Áp lực & Nội tâm'];
-
-      const threeCards = appState.selectedIndices.map(idx => getCardById(appState.nineCardIds[idx]));
-      section.classList.remove('hidden');
-
-      container.innerHTML = threeCards.map((card, i) => `
-        <div class="p-3.5 rounded-2xl bg-mystic-900/90 gold-border flex flex-col justify-between space-y-2.5">
-          <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">
-            <span>${labels[i]}</span>
-            <span class="font-serif">${card.num}</span>
-          </div>
-          <div class="py-1.5">
-            ${renderCardArtworkSVG(card)}
-          </div>
-          <div class="text-center">
-            <h4 class="font-serif text-sm font-bold text-amber-200">${card.nameVi}</h4>
-            <p class="text-[11px] text-purple-300/75">${card.nameEn}</p>
-          </div>
-          <p class="text-xs text-purple-100/90 leading-relaxed pt-2 border-t border-amber-400/15">
-            ${card.energy}
-          </p>
-        </div>
-      `).join('');
-
-      // Cập nhật thanh đo năng lượng
-      document.getElementById('energyPercentBadge').textContent = `${appState.energyPercent}%`;
-      requestAnimationFrame(() => {
-        document.getElementById('energyBarFill').style.width = `${appState.energyPercent}%`;
-      });
-      document.getElementById('energySummaryText').textContent = appState.energySummary;
-
-      // Render thông báo khớp >= 50% hoặc < 50%
-      if (appState.mode === 'step2_unlocked') {
-        decisionBox.innerHTML = `
-          <div class="flex items-center justify-between text-xs text-emerald-300">
-            <span>✦ Đã khai mở trải bài 6 lá hôm nay (${appState.energyPercent}% đồng điệu)</span>
-            <span class="text-amber-300 font-medium">Bên dưới ↓</span>
-          </div>
-        `;
-      } else if (appState.energyPercent >= 50) {
-        decisionBox.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p class="text-xs sm:text-sm font-semibold text-amber-300">✨ Năng lượng đã khớp (${appState.energyPercent}%)</p>
-              <p class="text-xs text-purple-200/80 mt-0.5">6 lá bài còn lại đã sẵn sàng hé lộ thông điệp ngày hôm nay cho bạn.</p>
-            </div>
-            <button type="button" onclick="unlockSixSpread()"
-              class="px-4 py-2.5 rounded-xl gold-glow-btn text-xs sm:text-sm font-bold shrink-0">
-              Mở trải bài 6 lá hôm nay
-            </button>
-          </div>
-        `;
-      } else {
-        decisionBox.innerHTML = `
-          <div class="space-y-3">
-            <p class="text-xs sm:text-sm text-amber-200/95 leading-relaxed">
-              🌙 <strong>Năng lượng hôm nay chưa đồng điệu hoàn toàn (${appState.energyPercent}%).</strong> Bạn có thể dừng lại để nghỉ ngơi và quay lại vào ngày mai, hoặc vẫn tiếp tục nếu muốn.
-            </p>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <button type="button" onclick="pauseForToday()"
-                class="px-4 py-2.5 rounded-xl bg-mystic-800 hover:bg-mystic-700 border border-amber-400/50 text-amber-200 text-xs font-semibold transition">
-                Dừng lại hôm nay
-              </button>
-              <button type="button" onclick="unlockSixSpread()"
-                class="px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-purple-950/60 border border-purple-400/30 text-purple-300/85 hover:text-amber-200 text-xs transition">
-                Vẫn muốn mở 6 lá
-              </button>
-            </div>
-          </div>
-        `;
-      }
-    }
-
-    function renderStep2Spread() {
-      const section = document.getElementById('step2SpreadSection');
-      const grid = document.getElementById('sixSpreadGrid');
-      const synthesisBox = document.getElementById('dailySynthesisBox');
-
-      if (appState.mode !== 'step2_unlocked') {
-        section.classList.add('hidden');
-        return;
-      }
-
-      section.classList.remove('hidden');
-      const sixCards = appState.sixIndices.map(idx => getCardById(idx));
-
-      grid.innerHTML = sixCards.map((card, i) => {
-        const posMeta = SIX_POSITIONS[i];
-        const isFlipped = !!appState.flippedSixMap[i];
-        return `
-          <div onclick="flipSingleSixCard(${i})"
-               class="tarot-card-scene min-h-[235px] sm:min-h-[250px] ${!isFlipped ? 'selectable' : 'flipped'}">
-            <div class="tarot-card-inner">
-              <!-- Mặt úp của từng vị trí -->
-              <div class="tarot-face tarot-back p-4">
-                <div class="w-full h-full rounded-xl border border-amber-400/35 flex flex-col items-center justify-center text-center p-3">
-                  <span class="text-xs font-serif text-amber-300/80 mb-1">Vị trí ${posMeta.pos}</span>
-                  <h4 class="font-serif text-sm font-bold text-amber-200 mb-2">${posMeta.title}</h4>
-                  <div class="w-10 h-10 rounded-full border border-amber-400/40 flex items-center justify-center text-amber-300 text-base mb-2">
-                    ${posMeta.icon}
-                  </div>
-                  <span class="text-[11px] text-purple-200/75">Chạm để lật mở lá bài</span>
-                </div>
-              </div>
-
-              <!-- Mặt ngửa lá bài đã lật -->
-              <div class="tarot-face tarot-front p-4 flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center justify-between text-[11px] text-amber-300/90 font-semibold border-b border-amber-400/20 pb-1.5">
-                    <span>${posMeta.pos}. ${posMeta.title}</span>
-                    <span class="font-serif">${card.num}</span>
-                  </div>
-                  <div class="flex items-center gap-3 mt-2.5">
-                    <div class="shrink-0">
-                      ${renderCardArtworkSVG(card)}
-                    </div>
-                    <div>
-                      <h4 class="font-serif text-sm font-bold text-amber-200 leading-snug">${card.nameVi}</h4>
-                      <p class="text-[11px] text-purple-300/75">${card.nameEn}</p>
-                    </div>
-                  </div>
-                </div>
-                <p class="text-xs text-purple-100/90 leading-relaxed mt-2.5 pt-2 border-t border-amber-400/15">
-                  ${card.daily}
-                </p>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Kiểm tra nếu cả 6 lá đều đã lật thì hiện Tổng hợp thông điệp ngày
-      const allFlipped = sixCards.every((_, i) => !!appState.flippedSixMap[i]);
-      if (allFlipped) {
-        if (!appState.synthesisText) {
-          const threeCards = appState.selectedIndices.map(idx => getCardById(appState.nineCardIds[idx]));
-          appState.synthesisText = generateDailySynthesis(threeCards, sixCards);
-          saveState();
-        }
-        document.getElementById('dailySynthesisText').textContent = appState.synthesisText;
-        synthesisBox.classList.remove('hidden');
-        document.getElementById('btnFlipAllSix').classList.add('hidden');
-      } else {
-        synthesisBox.classList.add('hidden');
-        document.getElementById('btnFlipAllSix').classList.remove('hidden');
-      }
-    }
-
-    function syncUI() {
-      document.getElementById('todayDateLabel').textContent = formatVietnameseDate(appState.dateKey);
-
-      const banner = document.getElementById('alreadyDoneBanner');
-      const intro = document.getElementById('introControls');
-      const pausedSec = document.getElementById('pausedPeaceSection');
-
-      // Reset hiển thị mặc định
-      banner.classList.add('hidden');
-      pausedSec.classList.add('hidden');
-      document.getElementById('step1ResultSection').classList.add('hidden');
-      document.getElementById('step2SpreadSection').classList.add('hidden');
-
-      if (appState.mode === 'idle') {
-        intro.classList.remove('hidden');
-        document.getElementById('manualHintBar').classList.add('hidden');
-      } else if (appState.mode === 'manual_picking') {
-        intro.classList.remove('hidden');
-        document.getElementById('manualHintBar').classList.remove('hidden');
-        document.getElementById('remainingPickCount').textContent = String(3 - appState.selectedIndices.length);
-      } else if (appState.mode === 'step1_revealed') {
-        intro.classList.add('hidden');
-        banner.classList.remove('hidden');
-        document.getElementById('alreadyDoneDesc').textContent = `Bạn đã kiểm tra năng lượng (${appState.energyPercent}% đồng điệu).`;
-        renderStep1Result();
-      } else if (appState.mode === 'paused') {
-        intro.classList.add('hidden');
-        banner.classList.remove('hidden');
-        document.getElementById('alreadyDoneDesc').textContent = `Hôm nay năng lượng ở mức ${appState.energyPercent}% — Bạn đã chọn nghỉ ngơi bình an.`;
-        renderStep1Result();
-        pausedSec.classList.remove('hidden');
-      } else if (appState.mode === 'step2_unlocked') {
-        intro.classList.add('hidden');
-        banner.classList.remove('hidden');
-        document.getElementById('alreadyDoneDesc').textContent = `Đã hoàn tất trải bài ngày hôm nay (${appState.energyPercent}% đồng điệu).`;
-        renderStep1Result();
-        renderStep2Spread();
-      }
-
-      renderNineDeck();
-    }
-
-    /* =========================================================================
-       8. XỬ LÝ TƯƠNG TÁC NGƯỜI DÙNG
-       ========================================================================= */
-    function finalizeThreeEnergyCards(indices) {
-      appState.selectedIndices = indices;
-      const threeCards = indices.map(idx => getCardById(appState.nineCardIds[idx]));
-      const { percent, summary } = computeEnergyAlignment(threeCards);
-
-      appState.energyPercent = percent;
-      appState.energySummary = summary;
-      appState.sixIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(i => !indices.includes(i));
-      appState.mode = 'step1_revealed';
-
-      playMysticSound('chime');
-      saveState();
-      syncUI();
-    }
-
-    // Chế độ 1: App tự rút ngẫu nhiên 3 lá với hiệu ứng lật lần lượt
-    function handleAutoDraw3() {
-      if (appState.mode !== 'idle' && appState.mode !== 'manual_picking') return;
-      appState.mode = 'manual_picking';
-      appState.selectedIndices = [];
-      syncUI();
-
-      const pool = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 3);
-      pool.forEach((cardIdx, step) => {
-        setTimeout(() => {
-          appState.selectedIndices.push(cardIdx);
-          playMysticSound('flip');
-          renderNineDeck();
-          if (step === 2) {
-            setTimeout(() => finalizeThreeEnergyCards(pool), 650);
+          let badgeTag = "";
+          if (isPickedStep1) {
+            badgeTag = `Năng lượng #${idxInStep1 + 1}`;
+          } else if (state.step2Done && idxInStep2 >= 0) {
+            badgeTag = `Ngày #${idxInStep2 + 1}`;
+          } else if (!state.step1Done && isPickedStep1) {
+            badgeTag = `Đã chọn #${idxInStep1 + 1}`;
           }
-        }, step * 420);
-      });
-    }
 
-    // Chế độ 2: Người dùng bấm chọn 3 lá
-    function handleStartManualPick() {
-      appState.mode = 'manual_picking';
-      appState.selectedIndices = [];
-      playMysticSound('flip');
-      syncUI();
-    }
-
-    function handleDeckCardClick(idx) {
-      if (appState.mode !== 'manual_picking') {
-        // Nếu người dùng chạm thẳng vào lá bài khi chưa bấm nút chế độ, tự động kích hoạt chế độ tự chọn
-        if (appState.mode === 'idle') {
-          appState.mode = 'manual_picking';
-          appState.selectedIndices = [];
-        } else {
-          return;
-        }
-      }
-
-      if (appState.selectedIndices.includes(idx) || appState.selectedIndices.length >= 3) return;
-
-      appState.selectedIndices.push(idx);
-      playMysticSound('flip');
-      syncUI();
-
-      if (appState.selectedIndices.length === 3) {
-        setTimeout(() => {
-          finalizeThreeEnergyCards(appState.selectedIndices);
-        }, 700);
-      }
-    }
-
-    function pauseForToday() {
-      appState.mode = 'paused';
-      playMysticSound('chime');
-      saveState();
-      syncUI();
-      document.getElementById('pausedPeaceSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function unlockSixSpread() {
-      appState.mode = 'step2_unlocked';
-      playMysticSound('chime');
-      saveState();
-      syncUI();
-      setTimeout(() => {
-        document.getElementById('step2SpreadSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 150);
-    }
-
-    function flipSingleSixCard(posIndex) {
-      if (appState.flippedSixMap[posIndex]) return;
-      appState.flippedSixMap[posIndex] = true;
-      playMysticSound('flip');
-      saveState();
-      renderStep2Spread();
-    }
-
-    function flipAllSixCards() {
-      [0, 1, 2, 3, 4, 5].forEach((i, step) => {
-        setTimeout(() => {
-          if (!appState.flippedSixMap[i]) {
-            appState.flippedSixMap[i] = true;
-            playMysticSound('flip');
-            renderStep2Spread();
-          }
-          if (step === 5) {
-            playMysticSound('chime');
-            saveState();
-          }
-        }, step * 240);
-      });
-    }
-
-    /* =========================================================================
-       9. CHẾ ĐỘ CHỤP MÀN HÌNH & LỊCH SỬ CÁC NGÀY ĐÃ XEM
-       ========================================================================= */
-    function openSnapshotModal(customEntry = null) {
-      const data = customEntry || {
-        dateLabel: formatVietnameseDate(appState.dateKey),
-        energyPercent: appState.energyPercent,
-        mode: appState.mode,
-        threeCardIds: appState.selectedIndices.map(i => appState.nineCardIds[i]),
-        sixCardIds: appState.mode === 'step2_unlocked' ? appState.sixIndices.map(i => appState.nineCardIds[i]) : [],
-        synthesisText: appState.synthesisText || appState.energySummary
-      };
-
-      document.getElementById('snapDateText').textContent = data.dateLabel;
-      document.getElementById('snapPercentText').textContent = `${data.energyPercent}%`;
-
-      const threeCards = data.threeCardIds.map(id => getCardById(id));
-      document.getElementById('snapThreeGrid').innerHTML = threeCards.map(c => `
-        <div class="p-2 rounded-xl bg-mystic-900/90 border border-amber-400/35 text-center">
-          <div class="scale-75 -my-1">${renderCardArtworkSVG(c)}</div>
-          <p class="text-[10px] font-bold text-amber-200 line-clamp-1">${c.nameVi}</p>
-          <p class="text-[8px] text-purple-300/70 line-clamp-1">${c.nameEn}</p>
-        </div>
-      `).join('');
-
-      const sixWrapper = document.getElementById('snapSixWrapper');
-      if (data.sixCardIds && data.sixCardIds.length === 6) {
-        sixWrapper.classList.remove('hidden');
-        const sixCards = data.sixCardIds.map(id => getCardById(id));
-        document.getElementById('snapSixGrid').innerHTML = sixCards.map((c, idx) => `
-          <div class="p-2 rounded-xl bg-mystic-950/90 border border-amber-400/25 flex items-center gap-2">
-            <span class="text-xs font-serif text-amber-300 font-bold shrink-0">${idx + 1}</span>
-            <div class="min-w-0">
-              <p class="text-[9px] text-purple-300/75 truncate">${SIX_POSITIONS[idx].title}</p>
-              <p class="text-[11px] font-semibold text-amber-200 truncate">${c.nameVi}</p>
-            </div>
-          </div>
-        `).join('');
-      } else {
-        sixWrapper.classList.add('hidden');
-      }
-
-      document.getElementById('snapAdviceText').textContent = `“${data.synthesisText}”`;
-      document.getElementById('snapshotModal').classList.remove('hidden');
-    }
-
-    function openHistoryModal() {
-      const container = document.getElementById('historyListContainer');
-      let list = [];
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
-        list = raw ? JSON.parse(raw) : [];
-      } catch (e) {}
-
-      if (!list.length) {
-        container.innerHTML = `
-          <div class="py-10 text-center text-xs text-purple-300/75">
-            Chưa có lịch sử trải bài nào được lưu. Hãy hoàn thành lượt rút bài đầu tiên của bạn hôm nay nhé!
-          </div>
-        `;
-      } else {
-        container.innerHTML = list.map((item, idx) => {
-          const threeNames = (item.threeCardIds || []).map(id => getCardById(id).nameVi).join(' · ');
-          const hasSix = item.sixCardIds && item.sixCardIds.length === 6 && item.mode === 'step2_unlocked';
-          const sixNames = hasSix ? item.sixCardIds.map(id => getCardById(id).nameVi).join(' · ') : '';
-          const statusLabel = hasSix
-            ? `<span class="text-emerald-300">✦ Đã mở 6 lá</span>`
-            : `<span class="text-amber-300/85">☽ Dừng ở 3 lá năng lượng</span>`;
-
-          return `
-            <div class="p-3.5 rounded-xl bg-mystic-950/90 border border-amber-400/25 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-amber-200">${item.dateLabel}</span>
-                <span class="text-xs font-serif font-bold text-amber-300">${item.energyPercent}% khớp</span>
+          slot.innerHTML = `
+            <div class="tarot-inner">
+              <div class="tarot-face tarot-back">
+                <div class="tarot-back-symbol">✦</div>
+                <div class="tarot-back-num">Lá số ${i + 1}</div>
               </div>
-              <div class="text-[11px] flex items-center justify-between text-purple-300/80">
-                ${statusLabel}
-                <button type="button" onclick="viewHistorySnapshot(${idx})"
-                  class="text-amber-300 hover:underline font-medium">
-                  📸 Xem thẻ chụp
-                </button>
+              <div class="tarot-face tarot-front">
+                <span class="card-tag-step">${badgeTag}</span>
+                <div class="card-art ${d.isReversed ? "reversed" : ""}">${d.icon}</div>
+                <div class="card-title-vi">${d.name}</div>
+                <div class="card-orient ${d.isReversed ? "rev" : ""}">(${d.orientLabel})</div>
               </div>
-              <p class="text-xs text-purple-100/90"><strong>3 lá năng lượng:</strong> ${threeNames}</p>
-              ${hasSix ? `<p class="text-xs text-purple-200/80"><strong>6 lá ngày:</strong> ${sixNames}</p>` : ''}
             </div>
           `;
-        }).join('');
-      }
 
-      document.getElementById('historyModal').classList.remove('hidden');
-    }
-
-    window.viewHistorySnapshot = function(idx) {
-      try {
-        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
-        if (list[idx]) {
-          document.getElementById('historyModal').classList.add('hidden');
-          openSnapshotModal(list[idx]);
+          if (!state.step1Done) {
+            slot.addEventListener("click", () => togglePickCard(i));
+          }
+          grid.appendChild(slot);
         }
-      } catch (e) {}
-    };
-
-    /* =========================================================================
-       10. GẮN SỰ KIỆN & KHỞI CHẠY ỨNG DỤNG
-       ========================================================================= */
-    document.getElementById('btnAutoDraw3').addEventListener('click', handleAutoDraw3);
-    document.getElementById('btnManualSelect3').addEventListener('click', handleStartManualPick);
-    document.getElementById('btnFlipAllSix').addEventListener('click', flipAllSixCards);
-    document.getElementById('btnOpenSnapshot').addEventListener('click', () => openSnapshotModal());
-    document.getElementById('btnSnapshotFromBanner').addEventListener('click', () => openSnapshotModal());
-    document.getElementById('btnSnapshotPaused').addEventListener('click', () => openSnapshotModal());
-    document.getElementById('btnOverrideContinue').addEventListener('click', unlockSixSpread);
-    document.getElementById('btnCloseSnapshot').addEventListener('click', () => {
-      document.getElementById('snapshotModal').classList.add('hidden');
-    });
-
-    document.getElementById('btnOpenHistory').addEventListener('click', openHistoryModal);
-    document.getElementById('btnCloseHistory').addEventListener('click', () => {
-      document.getElementById('historyModal').classList.add('hidden');
-    });
-
-    document.getElementById('btnReviewToday').addEventListener('click', () => {
-      const target = appState.mode === 'step2_unlocked'
-        ? document.getElementById('step2SpreadSection')
-        : document.getElementById('step1ResultSection');
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    // Bật / Tắt âm thanh
-    document.getElementById('btnSoundToggle').addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      document.getElementById('iconSoundOn').classList.toggle('hidden', !soundEnabled);
-      document.getElementById('iconSoundOff').classList.toggle('hidden', soundEnabled);
-      if (soundEnabled) playMysticSound('flip');
-    });
-
-    // Nút đặt lại ngày hôm nay để kiểm thử (không dùng confirm() của trình duyệt)
-    let resetConfirmPending = false;
-    document.getElementById('btnResetTest').addEventListener('click', () => {
-      if (!resetConfirmPending) {
-        resetConfirmPending = true;
-        showToast('Bấm nút Đặt lại (↻) thêm 1 lần nữa để trải nghiệm lượt mới hôm nay.');
-        setTimeout(() => { resetConfirmPending = false; }, 4000);
-        return;
       }
-      resetConfirmPending = false;
-      hideToast();
-      appState = createFreshDayState();
-      saveState();
-      syncUI();
-      playMysticSound('chime');
-      showToast('Đã khởi tạo lại bộ 9 lá mới cho phiên kiểm thử.');
-    });
 
-    // Khởi tạo khi trang sẵn sàng
-    loadState();
-    syncUI();
+      function renderStep1Result() {
+        const hint = document.getElementById("step1Hint");
+        const modeControls = document.getElementById("modeControls");
+        const box = document.getElementById("energyResultBox");
+
+        if (!state.step1Done) {
+          modeControls.classList.remove("hidden");
+          hint.classList.remove("hidden");
+          hint.innerHTML = `Chạm vào <strong>3 lá bài bất kỳ</strong> trong 9 lá bên dưới để kiểm tra năng lượng (Đã chọn: <strong>${state.step1Indices.length}/3</strong>)`;
+          box.classList.add("hidden");
+          return;
+        }
+
+        modeControls.classList.add("hidden");
+        hint.classList.add("hidden");
+        box.classList.remove("hidden");
+
+        const pct = state.matchPercent;
+        const isMatched = pct >= 50;
+
+        document.getElementById("energyPercentText").textContent = `${pct}%`;
+        document.getElementById("energyProgressFill").style.width = `${pct}%`;
+
+        const verdictEl = document.getElementById("energyVerdictTitle");
+        const descEl = document.getElementById("energySummaryDesc");
+
+        if (isMatched) {
+          verdictEl.innerHTML = `<span style="color:var(--ok);">✦ Năng lượng đã khớp tần số (${pct}%)</span>`;
+          descEl.textContent = "Ba lá đầu tiên phản ánh khá sát trạng thái nội tâm hiện tại của bạn. Cánh cửa trải bài 6 lá định hướng cho ngày hôm nay đã sẵn sàng mở ra.";
+        } else {
+          verdictEl.innerHTML = `<span style="color:var(--warn);">✧ Năng lượng chưa đồng điệu (${pct}%)</span>`;
+          descEl.textContent = "Ba lá đầu cho thấy tần số hiện tại của bạn đang hơi nhiễu hoặc chưa thật sự kết nối với bộ bài lúc này. Bạn có thể dừng lại nghỉ ngơi mà không cần xem tiếp 6 lá sau, hoặc vẫn mở tiếp nếu muốn tham khảo.";
+        }
+
+        // Render 3 lá đầu
+        const listEl = document.getElementById("step1Readings");
+        listEl.innerHTML = state.step1Indices.map((slotIdx, idx) => {
+          const d = getCardDetail(slotIdx);
+          return `
+            <div class="reading-item">
+              <div class="reading-item-head">
+                <span>${d.icon} ${d.name} (${d.orientLabel})</span>
+                <span class="reading-item-aspect">${STEP1_LABELS[idx]}</span>
+              </div>
+              <p>${d.nowText}</p>
+            </div>
+          `;
+        }).join("");
+
+        // Render nút quyết định
+        const decBar = document.getElementById("step1DecisionBar");
+        if (state.step2Done) {
+          decBar.innerHTML = `<div style="font-size:0.82rem; color:var(--ok);">✓ Bạn đã mở trải bài 6 lá của ngày hôm nay bên dưới.</div>`;
+        } else if (state.stoppedEarly) {
+          decBar.innerHTML = `
+            <div style="width:100%; font-size:0.84rem; color:var(--text-muted); margin-bottom:6px;">
+              Bạn đã chọn dừng lại ở bước kiểm tra năng lượng để giữ tâm trí nhẹ nhàng. Hẹn gặp lại bạn vào nghi thức ngày mai!
+            </div>
+            <button class="btn-secondary" id="btnResumeStep2">Mở tiếp 6 lá trải bài hôm nay</button>
+          `;
+          document.getElementById("btnResumeStep2").addEventListener("click", unlockStep2);
+        } else if (isMatched) {
+          decBar.innerHTML = `
+            <button class="btn-primary" id="btnUnlock6">✨ Mở trải bài 6 lá dành cho hôm nay</button>
+          `;
+          document.getElementById("btnUnlock6").addEventListener("click", unlockStep2);
+        } else {
+          decBar.innerHTML = `
+            <button class="btn-secondary" id="btnStopNow">🌙 Dừng lại tại đây (Không xem tiếp)</button>
+            <button class="btn-primary" id="btnForceUnlock6">Vẫn mở tiếp 6 lá tham khảo</button>
+          `;
+          document.getElementById("btnStopNow").addEventListener("click", stopAtStep1);
+          document.getElementById("btnForceUnlock6").addEventListener("click", unlockStep2);
+        }
+      }
+
+      function renderStep2Result() {
+        const panel2 = document.getElementById("step2Panel");
+        if (!state.step2Done) {
+          panel2.classList.add("hidden");
+          return;
+        }
+        panel2.classList.remove("hidden");
+
+        // Đọc trực tiếp từ state.step2Indices (đồng bộ tuyệt đối với bàn bài & khung chụp ảnh)
+        const list2 = document.getElementById("step2Readings");
+        list2.innerHTML = state.step2Indices.map((slotIdx, idx) => {
+          const d = getCardDetail(slotIdx);
+          return `
+            <div class="reading-item">
+              <div class="reading-item-head">
+                <span>${d.icon} ${d.name} (${d.orientLabel})</span>
+                <span class="reading-item-aspect">${STEP2_POSITIONS[idx]}</span>
+              </div>
+              <p>${d.dayText}</p>
+            </div>
+          `;
+        }).join("");
+
+        const firstCard = getCardDetail(state.step2Indices[0]);
+        const lastCard = getCardDetail(state.step2Indices[5]);
+        document.getElementById("dailySynthesisText").textContent =
+          `Ngày hôm nay mở đầu với năng lượng của ${firstCard.name} (${firstCard.orientLabel}) và khép lại bằng thông điệp từ ${lastCard.name} (${lastCard.orientLabel}). Hãy giữ nhịp độ vừa phải, lắng nghe trực giác và đón nhận mọi trải nghiệm với tâm thế cởi mở.`;
+      }
+
+      /* =====================================================================
+         7. KHUNG CHỤP MÀN HÌNH (ĐỌC CÙNG NGUỒN state.step1Indices & step2Indices)
+         ===================================================================== */
+      function openSnapshotModal() {
+        if (!state.step1Done) return;
+        const container = document.getElementById("snapshotCardContent");
+
+        const step1Html = state.step1Indices.map((slotIdx, idx) => {
+          const d = getCardDetail(slotIdx);
+          return `
+            <div class="snap-mini-card">
+              <span class="snap-mini-pos">NL #${idx + 1} · ${d.aspect}</span>
+              <span class="snap-mini-name">${d.icon} ${d.name} (${d.orientLabel})</span>
+              <span class="snap-mini-note">${d.nowText}</span>
+            </div>
+          `;
+        }).join("");
+
+        const step2Html = state.step2Done
+          ? state.step2Indices.map((slotIdx, idx) => {
+              const d = getCardDetail(slotIdx);
+              return `
+                <div class="snap-mini-card">
+                  <span class="snap-mini-pos">Vị trí #${idx + 1}</span>
+                  <span class="snap-mini-name">${d.icon} ${d.name} (${d.orientLabel})</span>
+                  <span class="snap-mini-note">${d.dayText}</span>
+                </div>
+              `;
+            }).join("")
+          : `<div style="grid-column:1/-1; font-size:0.78rem; color:var(--text-muted); text-align:center; padding:8px;">(Chưa mở 6 lá trải bài trong ngày)</div>`;
+
+        container.innerHTML = `
+          <div class="snap-header">
+            <div>
+              <strong style="color:var(--gold); font-size:0.95rem;">✦ TAROT EVERY DAY</strong>
+              <div style="font-size:0.72rem; color:var(--text-muted);">${formatDisplayDate(state.date)}</div>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.72rem; color:var(--text-muted);">Khớp năng lượng</span><br>
+              <strong style="color:var(--ok); font-size:0.98rem;">${state.matchPercent}%</strong>
+            </div>
+          </div>
+
+          <div class="snap-section-title">1. Ba Lá Kiểm Tra Năng Lượng Hiện Tại</div>
+          <div class="snap-grid-3">${step1Html}</div>
+
+          <div class="snap-section-title" style="margin-top:12px;">2. Trải Bài 6 Lá Định Hướng Trong Ngày</div>
+          <div class="snap-grid-3">${step2Html}</div>
+
+          <div style="margin-top:10px; padding-top:8px; border-top:1px dashed rgba(230,190,106,0.25); font-size:0.75rem; color:#f4efe6; text-align:center;">
+            ${document.getElementById("dailySynthesisText").textContent}
+          </div>
+        `;
+
+        document.getElementById("snapshotModal").classList.add("open");
+      }
+
+      /* =====================================================================
+         8. MODAL LỊCH SỬ THEO NGÀY
+         ===================================================================== */
+      function openHistoryModal() {
+        const container = document.getElementById("historyListContainer");
+        let list = [];
+        try {
+          list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
+        } catch (e) {}
+
+        if (!list.length) {
+          container.innerHTML = `<p style="font-size:0.86rem; color:var(--text-muted); text-align:center; padding:16px;">Chưa có lịch sử trải bài nào được lưu.</p>`;
+        } else {
+          container.innerHTML = list.map(item => {
+            const names3 = item.step1Indices.map(idx => {
+              const c = FULL_DECK[item.cards9[idx].deckIdx];
+              return `${c.name} (${item.cards9[idx].isReversed ? "Ngược" : "Xuôi"})`;
+            }).join(" • ");
+
+            const names6 = (item.step2Done && item.step2Indices)
+              ? item.step2Indices.map(idx => {
+                  const c = FULL_DECK[item.cards9[idx].deckIdx];
+                  return `${c.name} (${item.cards9[idx].isReversed ? "Ngược" : "Xuôi"})`;
+                }).join(" • ")
+              : "Dừng lại ở Bước 1 (Không mở 6 lá)";
+
+            return `
+              <div class="history-card">
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                  <strong style="color:var(--gold);">${formatDisplayDate(item.date)}</strong>
+                  <span style="font-size:0.8rem; color:${item.matchPercent >= 50 ? "var(--ok)" : "var(--warn)"};">
+                    Khớp năng lượng: ${item.matchPercent}%
+                  </span>
+                </div>
+                <div style="font-size:0.78rem; color:#e5dec9; margin-bottom:4px;">
+                  <strong>3 lá năng lượng:</strong> ${names3}
+                </div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">
+                  <strong>6 lá trong ngày:</strong> ${names6}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        document.getElementById("historyModal").classList.add("open");
+      }
+
+      function renderAll() {
+        renderDeckGrid();
+        renderStep1Result();
+        renderStep2Result();
+      }
+
+      /* =====================================================================
+         9. GẮN SỰ KIỆN & KHỞI CHẠY
+         ===================================================================== */
+      document.getElementById("btnAutoPick").addEventListener("click", autoPickThree);
+      document.getElementById("btnManualMode").addEventListener("click", function () {
+        this.classList.add("active");
+        playChime(528, 0.25);
+      });
+
+      document.getElementById("btnOpenSnapshot").addEventListener("click", openSnapshotModal);
+      document.getElementById("btnOpenSnapshotBottom").addEventListener("click", openSnapshotModal);
+      document.getElementById("btnCloseSnapshot").addEventListener("click", () => {
+        document.getElementById("snapshotModal").classList.remove("open");
+      });
+
+      document.getElementById("btnHistory").addEventListener("click", openHistoryModal);
+      document.getElementById("btnCloseHistory").addEventListener("click", () => {
+        document.getElementById("historyModal").classList.remove("open");
+      });
+
+      document.getElementById("btnResetToday").addEventListener("click", () => {
+        state = createFreshTodayState();
+        saveTodayState();
+        renderAll();
+      });
+
+      loadOrInitState();
+      renderAll();
+    })();
   </script>
 </body>
 </html>
